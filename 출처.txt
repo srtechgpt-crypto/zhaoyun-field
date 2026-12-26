@@ -11,3 +11,4 @@
 - 손: MakeHuman / MPFB 핵심 자료 (CC0, makehumancommunity.org)
 - 창의 재질: ambientCG Metal032, Metal046B, Leather026, Fabric026 (CC0, ambientcg.com)
 - 창·뒷머리·띠·뼈대 연결·색 입히기: 직접 제작 (도구/조운공방)
+- 백마: Quaternius White Horse (CC0, https://poly.pizza/m/bEdE4rmZy9)의 모양·동작을 다듬고 안장·마갑·고삐·갈기는 직접 만듦(도구/말공방/horse.py)

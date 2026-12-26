@@ -1,9 +1,9 @@
 // 전투 계산(화면과 무관). step()은 60분의 1초 고정. 화면은 ev에 쌓인 일을 꺼내 그린다.
 // 한 걸음의 순서: 입력 → 조운 → 병사 → 장수 → 번개 → 구출 → 점령 → 증원 → 본진 → 승패(패배 우선)
-import { DT, MAP, BASE, CAMPS, RESCUE, FINAL, HOLD, PROPS, BUNS, MOVES, LIGHT, CHARGE, MUSOU, HERO, KIND, OFFICERS, OMOVES, CAP, RAID } from './data.js';
+import { DT, MAP, BASE, CAMPS, RESCUE, FINAL, HOLD, PROPS, BUNS, MOVES, LIGHT, CHARGE, SKILLS, COOL, RIDE, MUSOU, HERO, KIND, OFFICERS, OMOVES, CAP, RAID } from './data.js';
 export const S = { FREE: 0, RUN: 1, IDLE: 2, WIND: 3, SWING: 4, STUN: 5, AIR: 6, DOWN: 7, RISE: 8, DEAD: 9 };
 export const N = 260;
-const G_RAID = 4, G_SIEGE = 5, G_FINAL = 3, G_ALLY = 10, CELL = 3, GW = 42, GH = 70, GRAV = 22;
+const G_RAID = 4, G_SIEGE = 5, G_FINAL = 3, G_ALLY = 10, ORDER = ['musou', 'dodge', ...SKILLS, 'charge', 'light'], CELL = 3, GW = 42, GH = 70, GRAV = 22;
 // 물건이 닿을 수 있는 칸에만 목록을 둔다
 const NEARP = Array.from({ length: GW * GH }, () => null); PROPS.forEach(q => { for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) { const x0 = i * CELL - 62, z0 = j * CELL - 6, dx = Math.max(x0 - q[0], 0, q[0] - x0 - CELL), dz = Math.max(z0 - q[1], 0, q[1] - z0 - CELL); if (Math.hypot(dx, dz) < q[2] + 1) (NEARP[j * GW + i] ??= []).push(q); } });
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v, wrap = a => { a %= Math.PI * 2; return a > Math.PI ? a - Math.PI * 2 : a < -Math.PI ? a + Math.PI * 2 : a; };
@@ -12,8 +12,8 @@ export class Battle {
   constructor(seed = 1) {
     this.seed = seed >>> 0 || 1; this.t = 0; this.tick = 0; this.ev = []; this.kills = 0; this.morale = 0; this.result = null; this.gate = false; this.serial = 0; this.combo = 0; this.comboT = 0;
     const f = () => new Float32Array(N), b = () => new Uint8Array(N);
-    Object.assign(this, { st: b(), team: b(), kind: b(), grp: b(), tok: b(), foe: new Int16Array(N).fill(-1), x: f(), y: f(), z: f(), vx: f(), vy: f(), vz: f(), dir: f(), hp: f(), tm: f(), cool: f(), gx: f(), gz: f(), flash: f(), sp: f(), hitId: new Int32Array(N), ko: b(), head: new Int16Array(GW * GH).fill(-1), next: new Int16Array(N).fill(-1) });
-    this.p = { x: 0, y: 0, z: 14, dir: 0, hp: HERO.hp, musou: 40, st: 'move', t: 0, move: null, n: 0, gap: 9, safe: 0, poise: 0, buf: null, bufT: 0, sp: 0, mvx: 0, mvz: 0, hits: 0, id: 0 };
+    Object.assign(this, { st: b(), team: b(), kind: b(), grp: b(), tok: b(), foe: new Int16Array(N).fill(-1), x: f(), y: f(), z: f(), vx: f(), vy: f(), vz: f(), dir: f(), hp: f(), tm: f(), cool: f(), gx: f(), gz: f(), flash: f(), sp: f(), hitId: new Int32Array(N), ko: b(), trod: f().fill(-9), head: new Int16Array(GW * GH).fill(-1), next: new Int16Array(N).fill(-1) });
+    this.p = { x: 0, y: 0, z: 14, dir: 0, hp: HERO.hp, musou: 40, st: 'move', t: 0, move: null, n: 0, gap: 9, safe: 0, poise: 0, buf: null, bufT: 0, sp: 0, mvx: 0, mvz: 0, hits: 0, id: 0, cd: [0, 0, 0, 0], run: 0, rx: 0, rz: 14, still: 0, ride: false, rideT: 0 }; this.waves = [];
     this.base = BASE.hp; this.camps = CAMPS.map(c => ({ ...c, hold: 0, ours: false, wave: 2 })); this.officers = []; this.bolts = []; this.buns = BUNS.map(([x, z]) => ({ x, z, on: true }));
     this.rescue = { state: 'wait', left: RESCUE.limit }; this.raidT = RAID.first; this.raidN = 0; this.allyT = 3; this.finalT = 0; this.lord = null;
     for (const c of this.camps) { this.officer(c.officer, c.x, c.z + 2, c.id); this.wave(c.id, c.x, c.z, c.quota * .9 | 0, 0, 8); }
@@ -47,23 +47,39 @@ export class Battle {
   }
   // ── 한 걸음 ──
   step(inp = {}) {
-    if (this.result) return; this.t += DT; this.tick++; this.bucket(); this.hero(inp); this.soldiers(); for (const o of this.officers) this.boss(o); this.officers = this.officers.filter(o => !o.gone); this.lightning(); this.events();
+    if (this.result) return; this.t += DT; this.tick++; this.bucket(); this.hero(inp); this.waving(); this.soldiers(); for (const o of this.officers) this.boss(o); this.officers = this.officers.filter(o => !o.gone); this.lightning(); this.events();
   }
   // ── 조운 ──
+  // 말에서 내리기. 내린 말은 화면에서만 달려가 사라진다
+  dismount() { const p = this.p; if (!p.ride) return; p.ride = false; p.run = 0; this.say('dismount', { x: p.x, z: p.z, dir: p.dir, sp: p.sp }); }
+  room(r) { const p = this.p, q = { x: p.x, z: p.z }; this.solid(q, r, p.x, p.z); return Math.hypot(q.x - p.x, q.z - p.z) < .02; }
+  riding(mx, mz, m, sx, sz) {
+    const p = this.p; if (p.st !== 'move') { this.dismount(); p.run = p.still = 0; return; }
+    if (m > .5) { p.still = 0; if (!p.run) { p.rx = sx; p.rz = sz; } p.run += Math.max(0, ((p.x - sx) * mx + (p.z - sz) * mz) / m); } else if ((p.still += DT) > (p.ride ? RIDE.still : .3)) { this.dismount(); p.run = 0; }
+    if (!p.ride) { if (p.run >= RIDE.run && Math.hypot(p.x - p.rx, p.z - p.rz) >= RIDE.away && p.hp > 0 && !this.officers.some(o => !o.team && o.st !== 'dead' && Math.hypot(o.x - p.x, o.z - p.z) < RIDE.near) && this.room(RIDE.r)) { p.ride = true; p.rideT = 0; this.say('mount', { x: p.x, z: p.z }); } return; }
+    p.rideT += DT; if (this.tick % 6 || p.sp < 6) return; const fx = p.x + Math.sin(p.dir) * .9, fz = p.z + Math.cos(p.dir) * .9; let n = 0;
+    this.near(fx, fz, 1.7, i => { if (this.team[i] || this.st[i] >= S.AIR || this.t - this.trod[i] < RIDE.every || Math.hypot(this.x[i] - fx, this.z[i] - fz) > 1.7) return; this.trod[i] = this.t; n++; this.hurt(i, RIDE.trod, 'push', p.x, p.z, true); }); if (n) this.say('trod', { x: fx, z: fz, n });
+  }
+  // 청룡파: 앞으로 날아가며 대상마다 한 번. 닫힌 성벽에서 멈춘다
+  waving() { for (const w of this.waves) { const d = Math.min(w.sp * DT, w.far - w.d), z0 = w.z, x0 = w.x; w.x += Math.sin(w.dir) * d; w.z += Math.cos(w.dir) * d; w.d += d; if ((z0 < MAP.wall) !== (w.z < MAP.wall) && !(this.gate && Math.abs(x0 + (w.x - x0) * (MAP.wall - z0) / (w.z - z0)) < MAP.gate)) { w.x = x0; w.z = MAP.wall + (z0 < MAP.wall ? -1 : 1); w.d = w.far; } this.strike({ s: 'ring', r: w.w / 2, f: 0 }, w.dmg, w.eff, w.id, 2, .4, w); if (w.d >= w.far - 1e-6) { w.off = true; this.say('wavend', { x: w.x, z: w.z }); } } this.waves = this.waves.filter(w => !w.off); }
   hero(inp) {
     const p = this.p, mx = inp.mx ?? 0, mz = inp.mz ?? 0, m = Math.min(1, Math.hypot(mx, mz)), sx = p.x, sz = p.z;
     p.safe = Math.max(0, p.safe - DT); p.poise = Math.max(0, p.poise - DT); p.gap += DT; p.t += DT; if ((this.comboT -= DT) <= 0) this.combo = 0;
-    for (const k of ['musou', 'dodge', 'charge', 'light']) if (inp[k]) { p.buf = k; p.bufT = HERO.buffer; break; }
+    for (let i = 0; i < 4; i++) p.cd[i] = Math.max(0, p.cd[i] - DT);
+    // 앞선 것이 이미 예약돼 있으면 뒤의 것이 지우지 않는다. 쉬는 중인 스킬은 예약에 넣지 않는다
+    for (const k of ORDER) if (inp[k]) { const c = SKILLS.indexOf(k); if (c >= 0 && p.cd[c] > HERO.buffer) { this.say('wait', { i: c }); continue; } if (!p.buf || ORDER.indexOf(k) <= ORDER.indexOf(p.buf)) { p.buf = k; p.bufT = HERO.buffer; } break; }
     if (p.buf && (p.bufT -= DT) <= 0) p.buf = null;
     const free = p.st === 'move' || (p.st === 'act' && p.t >= p.move.dur), can = free || p.st === 'act';
     if (p.st === 'act' && free) { p.st = 'move'; p.gap = 0; if (p.last !== 'n') p.n = 0; }
     if (p.st === 'move' && p.gap > HERO.comboGap) p.n = 0;
     if (p.buf === 'musou') { if (can && p.musou >= 100) { p.buf = null; p.st = 'musou'; p.t = 0; p.k = 0; p.musou = 0; p.safe = MUSOU.len + MUSOU.end + MUSOU.tail; p.n = 0; p.rage = p.hp <= HERO.hp * .25; this.say('musou', { x: p.x, z: p.z }); } else if (p.musou < 100) p.buf = null; }
     else if (p.buf === 'dodge' && can) { p.buf = null; p.st = 'dodge'; p.t = 0; p.n = 0; if (m > .2) p.dir = Math.atan2(mx, mz); p.safe = Math.max(p.safe, HERO.dodgeSafe); this.say('dodge', { x: p.x, z: p.z }); }
+    else if (SKILLS.includes(p.buf)) { const c = SKILLS.indexOf(p.buf); if (p.cd[c] <= 0 && (free || (p.st === 'act' && p.last === 'n' && p.k > 0))) { p.mid = p.buf; p.buf = null; p.cd[c] = COOL[c]; p.st = 'act'; p.t = 0; p.k = 0; p.move = MOVES[p.mid]; p.last = 's'; p.id = p.id0 = ++this.serial; p.n = 0; p.safe = Math.max(p.safe, p.move.safe ?? 0); this.aim(mx, mz, m, inp.lock); this.say('skill', { id: p.mid, x: p.x, z: p.z, dir: p.dir }); } }
     else if (p.buf && free) { const l = p.buf === 'light'; if (p.n > 5) p.n = 0; const id = (l ? LIGHT : CHARGE)[p.n]; p.buf = null; p.st = 'act'; p.t = 0; p.k = 0; p.move = MOVES[id]; p.mid = id; p.last = l ? 'n' : 'c'; p.id = p.id0 = ++this.serial; p.n = l ? p.n + 1 : 0; this.aim(mx, mz, m, inp.lock); this.say('swing', { id, x: p.x, z: p.z, heavy: p.move.heavy ?? 0 }); }
-    p.sp = 0;
-    if (p.st === 'move') { if (m > .12) { p.dir = turn(p.dir, Math.atan2(mx, mz), 14 * DT); p.sp = HERO.speed * m; p.x += mx * HERO.speed * DT; p.z += mz * HERO.speed * DT; } }
-    else if (p.st === 'act') { const v = p.move, e = v.hit.at(-1) + .06; if (p.t < e) { const s = v.go / e * DT; p.x += Math.sin(p.dir) * s; p.z += Math.cos(p.dir) * s; } while (p.k < v.hit.length && p.t >= v.hit[p.k]) { p.k++; if (!v.once) p.id = ++this.serial; this.strike(v.sh, v.dmg, v.eff === 'pushLast' ? (p.k === v.hit.length ? 'push' : '') : v.eff ?? '', p.id, v.heavy ?? 0, v.flurry ? .4 : 1); if (v.quake) this.say('quake', { x: p.x + Math.sin(p.dir) * v.sh.f, z: p.z + Math.cos(p.dir) * v.sh.f, r: v.sh.r }); } }
+    const sp0 = p.sp; p.sp = 0; if (p.st !== 'move') { p.sp = sp0; this.dismount(); p.sp = 0; }
+    if (p.st === 'move' && p.ride) { if (m > .12) { p.dir = turn(p.dir, Math.atan2(mx, mz), RIDE.turn * DT); p.sp = (HERO.speed + (RIDE.speed - HERO.speed) * Math.min(1, p.rideT / RIDE.up)) * m; p.x += Math.sin(p.dir) * p.sp * DT; p.z += Math.cos(p.dir) * p.sp * DT; } }
+    else if (p.st === 'move') { if (m > .12) { p.dir = turn(p.dir, Math.atan2(mx, mz), 14 * DT); p.sp = HERO.speed * m; p.x += mx * HERO.speed * DT; p.z += mz * HERO.speed * DT; } }
+    else if (p.st === 'act') { const v = p.move, e = v.hit.at(-1) + .06; if (p.t < e) { const s = v.go / e * DT; p.x += Math.sin(p.dir) * s; p.z += Math.cos(p.dir) * s; } if (v.steer && m > .12 && p.t < v.hit.at(-1)) { p.x += mx * v.steer * DT; p.z += mz * v.steer * DT; } while (p.k < v.hit.length && p.t >= v.hit[p.k]) { p.k++; if (!v.once) p.id = ++this.serial; if (v.wave) { this.waves.push({ ...v.wave, x: p.x, z: p.z, dir: p.dir, d: 0, id: p.id, got: new Set() }); this.say('wave', { x: p.x, z: p.z, dir: p.dir }); continue; } const q = v.last && p.k === v.hit.length ? v.last : v; this.strike(v.sh, q.dmg, v.eff === 'pushLast' ? (p.k === v.hit.length ? 'push' : '') : q.eff ?? '', p.id, v.heavy ?? 0, v.gain ?? (v.flurry ? .4 : 1)); if (v.quake) this.say('quake', { x: p.x + Math.sin(p.dir) * v.sh.f, z: p.z + Math.cos(p.dir) * v.sh.f, r: v.sh.r }); } }
     else if (p.st === 'dodge') { const s = HERO.dodge / HERO.dodgeT * 1.5 * (1 - p.t / HERO.dodgeT * .67) * DT; p.x += Math.sin(p.dir) * s; p.z += Math.cos(p.dir) * s; if (p.t >= HERO.dodgeT) { p.st = 'move'; p.gap = 9; } }
     else if (p.st === 'musou') { if (m > .12 && p.t < MUSOU.len) { p.dir = turn(p.dir, Math.atan2(mx, mz), 8 * DT); p.x += mx * 5.2 * DT; p.z += mz * 5.2 * DT; } const q = p.rage ? MUSOU.low : 1, all = Math.round(MUSOU.len / MUSOU.every);
       while (p.k < all && p.t >= (p.k + 1) * MUSOU.every - 1e-6) { p.k++; this.strike({ s: 'ring', r: MUSOU.r, f: 0 }, MUSOU.dmg * q, p.k % 5 === 0 ? 'blow' : 'pull', ++this.serial, 1, 0); }
@@ -71,7 +87,7 @@ export class Battle {
       if (p.t >= MUSOU.len + MUSOU.end + MUSOU.tail) { p.st = 'move'; p.gap = 9; } }
     else if (p.st === 'hurt') { p.x += p.mvx * DT; p.z += p.mvz * DT; p.mvx *= .9; p.mvz *= .9; if (p.t >= .28) p.st = 'move'; }
     else if (p.st === 'down') { if (p.t < .4) { p.x += p.mvx * DT; p.z += p.mvz * DT; } if (p.t >= 1.15) { p.st = 'move'; p.safe = Math.max(p.safe, 1); } }
-    this.solid(p, HERO.r, sx, sz);
+    this.solid(p, p.ride ? RIDE.r : HERO.r, sx, sz); this.riding(mx, mz, m, sx, sz);
     for (const b of this.buns) if (b.on && p.hp < HERO.hp && Math.hypot(b.x - p.x, b.z - p.z) < 1.5) { b.on = false; p.hp = Math.min(HERO.hp, p.hp + HERO.hp * .3); this.say('bun', { x: b.x, z: b.z }); }
   }
   aim(mx, mz, m, lock) {
@@ -79,12 +95,14 @@ export class Battle {
     let best = 1e9, d0 = p.dir; const see = (x, z, w) => { const dx = x - p.x, dz = z - p.z, d = Math.hypot(dx, dz), a = Math.abs(wrap(Math.atan2(dx, dz) - p.dir)); if (d < 5.5 && a < 1.1) { const s = d + a * 2.5 - w; if (s < best) { best = s; d0 = Math.atan2(dx, dz); } } };
     this.near(p.x, p.z, 5.5, i => { if (!this.team[i]) see(this.x[i], this.z[i], 0); }); for (const o of this.officers) if (!o.team && o.st !== 'dead') see(o.x, o.z, 2.5); p.dir = d0;
   }
-  inside(sh, dx, dz, r) { const p = this.p, s = Math.sin(p.dir), c = Math.cos(p.dir); if (sh.s === 'ring') { const x = dx - s * sh.f, z = dz - c * sh.f; return x * x + z * z < (sh.r + r) ** 2; } const f = dx * s + dz * c, d = Math.hypot(dx, dz); if (sh.s === 'fan') return d < sh.r + r && (d < 1 || f / d > sh.c); return f > -.6 && f < sh.l + r && Math.abs(dx * c - dz * s) < sh.w / 2 + r; }
-  strike(sh, dmg, eff, id, heavy, gain) {
-    const p = this.p, R = (sh.r ?? sh.l) + (sh.f ?? 0) + 1.2; let n = 0;
-    this.near(p.x, p.z, R, i => { if (this.team[i] || this.hitId[i] === id || !this.inside(sh, this.x[i] - p.x, this.z[i] - p.z, .4)) return; this.hitId[i] = id; n++; this.hurt(i, dmg, eff, p.x, p.z, true); });
-    for (const o of this.officers) { if (o.team || o.st === 'dead' || o.hitId === id || !this.inside(sh, o.x - p.x, o.z - p.z, .6)) continue; o.hitId = id; if (o.safe > 0) continue; n++; this.wound(o, dmg, eff, heavy, p.x, p.z); }
-    if (n) { if (gain && p.st !== 'musou') p.musou = Math.min(100, p.musou + HERO.gauge * Math.min(n, HERO.gaugeCap) * gain); this.combo += n; this.comboT = 2.2; this.say('hit', { x: p.x, z: p.z, dir: p.dir, n, heavy, eff }); }
+  inside(sh, dx, dz, r, p = this.p) { const s = Math.sin(p.dir), c = Math.cos(p.dir); if (sh.s === 'ring') { const x = dx - s * sh.f, z = dz - c * sh.f; return x * x + z * z < (sh.r + r) ** 2; } const f = dx * s + dz * c, d = Math.hypot(dx, dz); if (sh.s === 'fan') return d < sh.r + r && (d < 1 || f / d > sh.c); return f > -.6 && f < sh.l + r && Math.abs(dx * c - dz * s) < sh.w / 2 + r; }
+  // 물결(got이 있는 것)은 성벽 너머에 닿지 않는다. 열린 문 앞뒤로만 통한다
+  walled(w, x, z) { return !!w.got && (w.z < MAP.wall) !== (z < MAP.wall) && !(this.gate && Math.abs(x) < MAP.gate && Math.abs(w.x) < MAP.gate); }
+  strike(sh, dmg, eff, id, heavy, gain, p = this.p) {
+    const me = this.p, R = (sh.r ?? sh.l) + (sh.f ?? 0) + 1.2; let n = 0;
+    this.near(p.x, p.z, R, i => { if (this.team[i] || this.hitId[i] === id || p.got?.has(i) || this.walled(p, this.x[i], this.z[i]) || !this.inside(sh, this.x[i] - p.x, this.z[i] - p.z, .4, p)) return; this.hitId[i] = id; p.got?.add(i); n++; this.hurt(i, dmg, eff, p.x, p.z, true); });
+    for (const o of this.officers) { if (o.team || o.st === 'dead' || o.hitId === id || p.got?.has(o) || this.walled(p, o.x, o.z) || !this.inside(sh, o.x - p.x, o.z - p.z, .6, p)) continue; o.hitId = id; p.got?.add(o); if (o.safe > 0) continue; n++; this.wound(o, dmg, eff, heavy, p.x, p.z); }
+    if (n) { if (gain && me.st !== 'musou') me.musou = Math.min(100, me.musou + HERO.gauge * Math.min(n, HERO.gaugeCap) * gain); this.combo += n; this.comboT = 2.2; this.say('hit', { x: p.x, z: p.z, dir: p.dir, n, heavy, eff }); }
   }
   hurt(i, dmg, eff, fx, fz, mine) {
     const K = KIND[this.kind[i]], dx = this.x[i] - fx, dz = this.z[i] - fz, d = Math.hypot(dx, dz) || 1, ux = dx / d, uz = dz / d, r = this.rnd(); this.hp[i] -= dmg; this.flash[i] = 1; this.drop(i); if (mine) this.say('spark', { x: this.x[i], y: this.y[i] + 1.1, z: this.z[i] });
@@ -131,8 +149,8 @@ export class Battle {
   }
   // 조운이 맞음
   harm(dmg, fx, fz, down) {
-    const p = this.p; if (p.safe > 0 || p.st === 'musou' || p.st === 'down' || this.result) return false; p.hp = Math.max(0, p.hp - dmg); p.musou = Math.min(100, p.musou + dmg * HERO.hurtGauge); this.combo = 0; const d = Math.hypot(p.x - fx, p.z - fz) || 1, ux = (p.x - fx) / d, uz = (p.z - fz) / d; this.say('ouch', { dmg, down, x: p.x, z: p.z });
-    if (down) { p.st = 'down'; p.t = 0; p.mvx = ux * 9; p.mvz = uz * 9; p.n = 0; p.buf = null; p.dir = Math.atan2(-ux, -uz); } else if (p.poise <= 0 && !(p.st === 'act' && p.move.heavy)) { p.st = 'hurt'; p.t = 0; p.mvx = ux * 3; p.mvz = uz * 3; p.poise = 1.3; p.n = 0; } return true;
+    const p = this.p; if (p.safe > 0 || p.st === 'musou' || p.st === 'down' || this.result) return false; p.hp = Math.max(0, p.hp - dmg); p.musou = Math.min(100, p.musou + dmg * HERO.hurtGauge); this.combo = 0; const d = Math.hypot(p.x - fx, p.z - fz) || 1, ux = (p.x - fx) / d, uz = (p.z - fz) / d; this.say('ouch', { dmg, down, x: p.x, z: p.z }); if (down || p.hp <= 0) this.dismount();
+    if (down) { p.st = 'down'; p.t = 0; p.mvx = ux * 9; p.mvz = uz * 9; p.n = 0; p.buf = null; p.dir = Math.atan2(-ux, -uz); } else if (!p.ride && p.poise <= 0 && !(p.st === 'act' && p.move.heavy)) { p.st = 'hurt'; p.t = 0; p.mvx = ux * 3; p.mvz = uz * 3; p.poise = 1.3; p.n = 0; } return true;
   }
   // ── 장수 ──
   wound(o, dmg, eff, heavy, fx, fz) {

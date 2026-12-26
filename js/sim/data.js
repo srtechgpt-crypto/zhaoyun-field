@@ -36,25 +36,33 @@ export const MOVES = {
   c4: { dur: .82, hit: [.3], sh: ring(4.9), dmg: 90, go: .6, eff: 'blow', heavy: 2, spin: 2, clip: ['Sword_Sweep', .1, 1.25] },
   c5: { dur: .95, hit: [.35], sh: ring(5, 1.6), dmg: 110, go: 1.2, eff: 'burst', heavy: 2, quake: 1, clip: ['Sword_Slam_Charged', .5, 1.5] },
   c6: { dur: .9, hit: [.18, .26, .34, .42, .5], once: 1, sh: lane(4.2, 3.6), dmg: 130, go: 7.5, eff: 'blow', heavy: 2, clip: ['Sword_Dash', .05, 1.05] },
+  // 스킬: last = 마지막 타만 다르게, steer = 하면서 움직이는 빠르기, safe = 처음 안 맞는 시간, gain = 필살 게이지 몫, wave = 날아가는 물결
+  s1: { dur: .75, hit: [.08, .16, .24, .32, .4, .48, .56], once: 1, sh: lane(4.2, 3.8), dmg: 150, go: 11, eff: 'blow', heavy: 2, gain: .4, safe: .45, clip: ['Sword_Dash', .05, 1.15] },
+  s2: { dur: 2.05, hit: [.2, .4, .6, .8, 1, 1.2, 1.4, 1.6, 1.85], sh: ring(4.4), dmg: 26, go: 0, eff: 'pull', heavy: 1, gain: .4, steer: 5, last: { dmg: 60, eff: 'blow' }, whirl: 1.75, clip: ['Sword_Sweep', .1, 1.25] },
+  s3: { dur: 1.15, hit: [.46], sh: ring(6.2, .8), dmg: 150, go: .6, eff: 'burst', heavy: 2, gain: .4, quake: 1, clip: ['Sword_Slam_Charged', .42, 1.4] },
+  s4: { dur: .8, hit: [.32], sh: lane(2.4, 3.4), dmg: 0, go: .6, heavy: 2, gain: .4, wave: { w: 3.4, sp: 26, far: 22, dmg: 120, eff: 'blow' }, clip: ['Sword_Lunge', .04, 1.0] },
 };
+export const SKILLS = ['s1', 's2', 's3', 's4'], COOL = [7, 11, 14, 10], SKILL_NAME = ['돌격', '회오리', '용오름', '청룡파'];
+// 말: 이어 달린 거리 run + 출발점에서 멀어진 거리 away를 채우면 탄다. 적장이 near 안이면 안 탄다
+export const RIDE = { run: 22, away: 14, near: 12, speed: 12.5, up: .5, turn: 7, r: .7, still: .6, trod: 14, every: .6 };
 export const LIGHT = ['n1', 'n2', 'n3', 'n4', 'n5', 'n6'], CHARGE = ['c1', 'c2', 'c3', 'c4', 'c5', 'c6'];
 export const MUSOU = { len: 4, every: .2, r: 5.2, dmg: 26, end: .35, tail: .7, endR: 8, endDmg: 160, low: 1.4 };
 export const HERO = { hp: 1000, speed: 7.4, r: .45, dodge: 4.8, dodgeT: .5, dodgeSafe: .32, buffer: .25, comboGap: .45, gauge: .7, gaugeCap: 6, hurtGauge: .06 };
 // 병사: 체력·달리기·치는 거리·피해, wind 예고 → swing 휘두름 → rest 쉼
 export const KIND = [
-  { name: 'turban0', hp: 60, sp: 4.3, reach: 2.3, dmg: 16, wind: .55, swing: .45 },
-  { name: 'turban1', hp: 60, sp: 4.1, reach: 2.3, dmg: 16, wind: .6, swing: .45 },
-  { name: 'turban2', hp: 65, sp: 4.6, reach: 1.9, dmg: 19, wind: .5, swing: .45 },
-  { name: 'heavy', hp: 190, sp: 3.7, reach: 2.1, dmg: 34, wind: .7, swing: .5, tough: 1 },
+  { name: 'turban0', hp: 60, sp: 4.3, reach: 2.3, dmg: 19, wind: .55, swing: .45 },
+  { name: 'turban1', hp: 60, sp: 4.1, reach: 2.3, dmg: 19, wind: .6, swing: .45 },
+  { name: 'turban2', hp: 65, sp: 4.6, reach: 1.9, dmg: 23, wind: .5, swing: .45 },
+  { name: 'heavy', hp: 190, sp: 3.7, reach: 2.1, dmg: 40, wind: .7, swing: .5, tough: 1 },
   { name: 'ally', hp: 85, sp: 4.4, reach: 2.3, dmg: 20, wind: .5, swing: .45 },
 ];
 // 장수: 공격 고르기는 weight. big은 바닥에 예고 원이 보인다
 export const OFFICERS = {
-  dengmao: { name: '등무', title: '황건 부장', hp: 1400, sp: 4.6, weapon: 'glaive', moves: ['slash', 'big'] },
-  cheng: { name: '정원지', title: '황건 거수', hp: 1700, sp: 4.8, weapon: 'glaive', moves: ['slash', 'combo', 'big'] },
-  liang: { name: '장량', title: '인공장군', hp: 2100, sp: 5, weapon: 'mace', moves: ['slash', 'combo', 'big', 'rush'] },
-  bao: { name: '장보', title: '지공장군', hp: 1700, sp: 4.7, weapon: 'mace', moves: ['slash', 'big', 'rush'] },
-  jiao: { name: '장각', title: '천공장군', hp: 3800, sp: 4.4, weapon: 'staff', moves: ['slash', 'bolts', 'gale', 'big'], boss: 1 },
+  dengmao: { name: '등무', title: '황건 부장', hp: 1650, sp: 4.6, weapon: 'glaive', moves: ['slash', 'big'] },
+  cheng: { name: '정원지', title: '황건 거수', hp: 2000, sp: 4.8, weapon: 'glaive', moves: ['slash', 'combo', 'big'] },
+  liang: { name: '장량', title: '인공장군', hp: 2480, sp: 5, weapon: 'mace', moves: ['slash', 'combo', 'big', 'rush'] },
+  bao: { name: '장보', title: '지공장군', hp: 2000, sp: 4.7, weapon: 'mace', moves: ['slash', 'big', 'rush'] },
+  jiao: { name: '장각', title: '천공장군', hp: 4500, sp: 4.4, weapon: 'staff', moves: ['slash', 'bolts', 'gale', 'big'], boss: 1 },
 };
 export const OMOVES = {
   slash: { wind: .6, hits: [.12], dur: .7, r: 3.6, deg: 130, dmg: 58, need: 3.1, rest: 1.1, w: 3 },
