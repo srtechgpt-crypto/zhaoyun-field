@@ -1,6 +1,5 @@
 조운전 황건의 들판 - 쓴 재료와 출처
 - 사람 몸과 동작: Quaternius (Universal Animation Library 1·2, Universal Base Characters, Modular Character Outfits Fantasy) CC0 1.0
-- 바닥 재질: ambientCG (Grass004, Ground037, Ground054) CC0 1.0
 - 글꼴: 동해독도, 송명, 검은고딕 SIL Open Font License 1.1 (fonts 폴더의 OFL 글)
 - 3D 그리기: three.js r170 MIT (vendor/three/LICENSE)
 - 갑옷·무기·전장·효과·음악·효과음은 직접 만든 것입니다. 삼국지연의의 인물 이름을 빌린 가상의 전투입니다.
@@ -12,3 +11,11 @@
 - 창의 재질: ambientCG Metal032, Metal046B, Leather026, Fabric026 (CC0, ambientcg.com)
 - 창·뒷머리·띠·뼈대 연결·색 입히기: 직접 제작 (도구/조운공방)
 - 백마: Quaternius White Horse (CC0, https://poly.pizza/m/bEdE4rmZy9)의 모양·동작을 다듬고 안장·마갑·고삐·갈기는 직접 만듦(도구/말공방/horse.py)
+
+[병사와 들판 새 모습 2026-12-26]
+- 병사 두 종류의 얼굴·갑옷: 캔바 AI 그림(직접 주문, 가상의 인물)을 바탕으로 만든 3D, 도구 TripoSG (MIT), 손은 MakeHuman (CC0)
+- 나무·바위·풀·땅·널빤지·통나무·천 무늬: Poly Haven (CC0, https://polyhaven.com) - Jacaranda Tree, Island Tree 02, Tree Small 02, Fir Sapling Medium, Searsia Burchellii, Rock 07, Rock 09, Namaqualand Boulder 03, Grass Medium 01, Sparse Grass, Withered Grass, Park Dirt, Dry Ground 01, Weathered Brown Planks, Japanese Cedar Bark, Rough Linen
+
+[적장·장각·유비 새 모습 2026-12-26]
+등무, 정원지, 장량, 장보, 장각, 유비의 앞뒤 그림을 캔바 AI로 새로 그리고(특정 게임의 의상이나 얼굴을 따라 그리지 않음),
+병사와 같은 도구로 이 PC에서 3D로 바꿈.
