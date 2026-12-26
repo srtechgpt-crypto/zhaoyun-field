@@ -1,0 +1,68 @@
+// 숫자와 배치만 모은 곳. 화면·계산·시험이 함께 쓴다. 길이는 미터, 시간은 초
+export const DT = 1 / 60;
+export const MAP = { x: 58, z0: -2, z1: 198, wall: 150, gate: 7 };
+export const BASE = { x: 0, z: 8, r: 8, hp: 300 };
+// 거점: 점령 = 적장 격파 + 조운이 안에서 누적 3초
+export const CAMPS = [
+  { id: 0, name: '동쪽 목책', x: -37, z: 72, r: 9, officer: 'dengmao', quota: 46 },
+  { id: 1, name: '서쪽 나루', x: 37, z: 82, r: 9, officer: 'cheng', quota: 46 },
+  { id: 2, name: '중앙 진영', x: 0, z: 124, r: 10, officer: 'liang', quota: 54 },
+];
+export const RESCUE = { x: -4, z: 60, at: 100, limit: 90, siege: 30 };
+export const FINAL = { x: 0, z: 178, quota: 60 };
+export const HOLD = 3;
+// 부딪히는 둥근 물건 [x, z, 반지름, 종류]
+export const PROPS = [
+  [-45, 78, 2.6, 'tent'], [-46, 67, 2.6, 'tent'], [-33, 82, 2.2, 'tent'], [-28, 64, 1.1, 'crates'], [-40, 61, 1.5, 'tower'],
+  [46, 90, 2.6, 'tent'], [47, 78, 2.6, 'tent'], [30, 92, 2.2, 'tent'], [28, 73, 1.1, 'crates'], [41, 70, 1.5, 'tower'],
+  [-12, 131, 2.8, 'tent'], [12, 131, 2.8, 'tent'], [-10, 116, 1.1, 'crates'], [10, 116, 1.1, 'crates'], [-15, 122, 1.5, 'tower'], [15, 122, 1.5, 'tower'],
+  [-18, 184, 3, 'tent'], [18, 184, 3, 'tent'], [-13, 170, 1.3, 'crates'], [13, 170, 1.3, 'crates'],
+  [-10, 4, 2.8, 'camp'], [10, 4, 2.8, 'camp'], [-14, 14, 1.5, 'tower'], [14, 14, 1.5, 'tower'],
+  [-22, 34, .7, 'tree'], [19, 41, .7, 'tree'], [-50, 40, .8, 'tree'], [48, 45, .8, 'tree'], [20, 60, 1.4, 'rock'], [-20, 95, 1.5, 'rock'], [24, 106, .7, 'tree'], [-30, 110, .8, 'tree'], [-52, 108, .8, 'tree'], [52, 118, .8, 'tree'], [34, 128, 1.6, 'rock'], [-34, 134, .8, 'tree'],
+];
+export const BUNS = [[-42, 73], [-32, 71], [43, 84], [33, 81], [-5, 128], [5, 128], [-7, 166], [7, 166], [6, 18]];
+// 조운 기술. hit: 맞는 순간들, once: 기술 전체에서 대상마다 한 번, clip: [동작, 시작, 빠르기]
+const fan = (r, deg) => ({ s: 'fan', r, c: Math.cos(deg / 2 * Math.PI / 180) }), ring = (r, f = 0) => ({ s: 'ring', r, f }), lane = (l, w) => ({ s: 'lane', l, w });
+export const MOVES = {
+  n1: { dur: .34, hit: [.14], sh: fan(3.4, 140), dmg: 22, go: 1.0, clip: ['Sword_Combo_A', .05, 1.3] },
+  n2: { dur: .34, hit: [.14], sh: fan(3.4, 150), dmg: 24, go: 1.0, clip: ['Sword_Combo_B', .05, 1.3] },
+  n3: { dur: .4, hit: [.18], sh: fan(3.5, 150), dmg: 26, go: 1.0, clip: ['Sword_Combo_C', .3, 1.8] },
+  n4: { dur: .36, hit: [.16], sh: fan(3.5, 170), dmg: 28, go: .8, clip: ['Sword_Sweep', .2, 1.7] },
+  n5: { dur: .38, hit: [.16], sh: fan(3.7, 130), dmg: 30, go: 1.3, clip: ['Sword_Lunge', .1, 1.7] },
+  n6: { dur: .56, hit: [.22], sh: ring(3.8), dmg: 45, go: .6, eff: 'push', heavy: 1, spin: 1, clip: ['Sword_Slam', .23, 1.4] },
+  c1: { dur: .58, hit: [.23], sh: lane(4.6, 2.2), dmg: 60, go: 3, eff: 'push', heavy: 1, clip: ['Sword_Dash', 0, 1.3] },
+  c2: { dur: .55, hit: [.18], sh: fan(3.7, 150), dmg: 55, go: .8, eff: 'lift', heavy: 1, clip: ['Sword_Attack', .1, 1.5] },
+  c3: { dur: .98, hit: [.14, .24, .34, .44, .54, .72], sh: lane(4.6, 2.4), dmg: 18, go: 1.4, eff: 'pushLast', heavy: 1, flurry: 1, clip: ['Sword_Lunge', .1, 1.9] },
+  c4: { dur: .82, hit: [.3], sh: ring(4.9), dmg: 90, go: .6, eff: 'blow', heavy: 2, spin: 2, clip: ['Sword_Sweep', .1, 1.25] },
+  c5: { dur: .95, hit: [.35], sh: ring(5, 1.6), dmg: 110, go: 1.2, eff: 'burst', heavy: 2, quake: 1, clip: ['Sword_Slam_Charged', .5, 1.5] },
+  c6: { dur: .9, hit: [.18, .26, .34, .42, .5], once: 1, sh: lane(4.2, 3.6), dmg: 130, go: 7.5, eff: 'blow', heavy: 2, clip: ['Sword_Dash', .05, 1.05] },
+};
+export const LIGHT = ['n1', 'n2', 'n3', 'n4', 'n5', 'n6'], CHARGE = ['c1', 'c2', 'c3', 'c4', 'c5', 'c6'];
+export const MUSOU = { len: 4, every: .2, r: 5.2, dmg: 26, end: .35, tail: .7, endR: 8, endDmg: 160, low: 1.4 };
+export const HERO = { hp: 1000, speed: 7.4, r: .45, dodge: 4.8, dodgeT: .5, dodgeSafe: .32, buffer: .25, comboGap: .45, gauge: .7, gaugeCap: 6, hurtGauge: .06 };
+// 병사: 체력·달리기·치는 거리·피해, wind 예고 → swing 휘두름 → rest 쉼
+export const KIND = [
+  { name: 'turban0', hp: 60, sp: 4.3, reach: 2.3, dmg: 16, wind: .55, swing: .45 },
+  { name: 'turban1', hp: 60, sp: 4.1, reach: 2.3, dmg: 16, wind: .6, swing: .45 },
+  { name: 'turban2', hp: 65, sp: 4.6, reach: 1.9, dmg: 19, wind: .5, swing: .45 },
+  { name: 'heavy', hp: 190, sp: 3.7, reach: 2.1, dmg: 34, wind: .7, swing: .5, tough: 1 },
+  { name: 'ally', hp: 85, sp: 4.4, reach: 2.3, dmg: 20, wind: .5, swing: .45 },
+];
+// 장수: 공격 고르기는 weight. big은 바닥에 예고 원이 보인다
+export const OFFICERS = {
+  dengmao: { name: '등무', title: '황건 부장', hp: 1400, sp: 4.6, weapon: 'glaive', moves: ['slash', 'big'] },
+  cheng: { name: '정원지', title: '황건 거수', hp: 1700, sp: 4.8, weapon: 'glaive', moves: ['slash', 'combo', 'big'] },
+  liang: { name: '장량', title: '인공장군', hp: 2100, sp: 5, weapon: 'mace', moves: ['slash', 'combo', 'big', 'rush'] },
+  bao: { name: '장보', title: '지공장군', hp: 1700, sp: 4.7, weapon: 'mace', moves: ['slash', 'big', 'rush'] },
+  jiao: { name: '장각', title: '천공장군', hp: 3800, sp: 4.4, weapon: 'staff', moves: ['slash', 'bolts', 'gale', 'big'], boss: 1 },
+};
+export const OMOVES = {
+  slash: { wind: .6, hits: [.12], dur: .7, r: 3.6, deg: 130, dmg: 58, need: 3.1, rest: 1.1, w: 3 },
+  combo: { wind: .6, hits: [.12, .45, .85], dur: 1.2, r: 3.7, deg: 150, dmg: 46, need: 3.2, rest: 1.3, w: 2, step: 2 },
+  big: { wind: 1.05, hits: [.1], dur: .9, ring: 4.8, dmg: 120, down: 1, need: 3.8, rest: 1.6, w: 1.4 },
+  rush: { wind: .8, hits: [.1, .2, .3, .4], once: 1, dur: .8, r: 2.6, deg: 200, dmg: 80, down: 1, need: 9, rest: 1.5, w: 1.6, step: 9 },
+  bolts: { wind: .5, hits: [], dur: .9, dmg: 75, need: 22, rest: 1.2, w: 2.2, bolts: 5 },
+  gale: { wind: .8, hits: [.1], dur: .9, ring: 7, dmg: 60, push: 1, need: 5, rest: 1.4, w: 1.4 },
+};
+export const CAP = { enemy: 190, camp: 160, ally: 50, tokens: 3 };
+export const RAID = { first: 45, every: 40, fastest: 24, size: 8, grow: 1, max: 20 };

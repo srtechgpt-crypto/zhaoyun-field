@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>조운전 황건의 들판</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#1b1310"><meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" href="icons/192.png"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="style.css"><script type="module" src="js/main.js"></script></head>
+<body><canvas id="gl"></canvas>
+<div id="hud" class="hide">
+  <div id="pad"></div><div id="stick"><i id="nub"></i></div><div id="vig"></div>
+  <div id="me"><b>조운 <small>자룡</small></b><div class="bar hp"><i id="hpL"></i><i id="hp"></i></div><div class="bar mu"><i id="mu"></i></div><span id="muT">용담난무 준비 완료</span></div>
+  <div id="foe" class="hide"><b id="foeN"></b><div class="bar"><i id="foeL"></i><i id="foeH"></i></div></div>
+  <div id="goal"><b id="goalT"></b><span id="goalS"></span></div>
+  <div id="right"><canvas id="map" width="150" height="196"></canvas><div class="mor"><i id="mor"></i></div><p><span>사기</span><span id="baseT">본진 100</span></p></div>
+  <div id="ko"><b id="koN">0</b><span>격파</span></div><div id="combo"><b></b> 연속</div>
+  <div id="mark"><i></i><span></span></div><div id="ban"><b></b><span></span></div><div id="hold"><i></i><span>점령 중</span></div>
+  <button id="pause" aria-label="잠깐 멈춤"><i></i><i></i></button><button id="lock" data-act="lock">고정</button>
+  <button class="act" id="bL" data-act="light">약</button><button class="act" id="bC" data-act="charge">강</button><button class="act" id="bM" data-act="musou"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46"/></svg><span>필살</span></button><button class="act" id="bD" data-act="dodge">피하기</button>
+</div>
+<div id="title" class="scr hide"><div class="tl"><h1>조운전</h1><h2>황건의 들판</h2><p>거점 셋을 빼앗아 북문을 열고 장각을 쓰러뜨리세요.</p><button class="go" id="start">출진</button><div class="row"><button id="how">조작 방법</button><button id="snd">소리 켜짐</button></div><p id="best"></p></div><p class="note">삼국지연의의 인물을 빌려 지어낸 가상의 전투입니다.</p></div>
+<div id="help" class="scr dim hide"><div class="box"><h3>조작 방법</h3><table><tr><th>이동</th><td>화면 왼쪽을 누른 채 밀기</td><td>W A S D</td></tr><tr><th>약</th><td>이어 치기 6번까지, 누르고 있어도 됨</td><td>J</td></tr><tr><th>강</th><td>약을 몇 번 친 뒤 누르느냐에 따라 기술 6가지</td><td>K</td></tr><tr><th>필살</th><td>파란 띠가 가득 차면 용담난무</td><td>L</td></tr><tr><th>피하기</th><td>구르는 처음 순간은 맞지 않음</td><td>Space</td></tr><tr><th>고정</th><td>가까운 적장을 계속 바라봄</td><td>Q</td></tr></table><p>약 3번 + 강 = 큰 회전, 약 4번 + 강 = 땅 울리기. 둘러보려면 화면 오른쪽 빈 곳을 옆으로 미세요.</p><button class="go" id="helpX">알겠어요</button></div></div>
+<div id="paused" class="scr dim hide"><div class="box s"><h3>잠깐 멈춤</h3><button class="go" id="resume">계속하기</button><div class="row"><button id="snd2">소리 켜짐</button><button id="quit">첫 화면으로</button></div></div></div>
+<div id="end" class="scr hide"><div class="er"><h1 id="eT"></h1><p id="eS"></p><div class="gr"><b id="eG"></b><dl><dt>걸린 시간</dt><dd id="e1"></dd><dt>격파</dt><dd id="e2"></dd><dt>남은 체력</dt><dd id="e3"></dd></dl></div><p id="eB"></p><button class="go" id="again">다시 하기</button><button id="home">첫 화면으로</button></div></div>
+<div id="load" class="scr"><h1>조운전</h1><div class="bar"><i id="ld"></i></div><p id="ldT">전장을 준비하고 있습니다</p></div>
+<div id="turn">폰을 가로로 돌려 주세요</div></body></html>
