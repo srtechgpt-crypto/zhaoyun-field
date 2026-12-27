@@ -2,11 +2,11 @@
 export const DT = 1 / 60;
 // 전장에 딸린 값은 stages.js에 있고 useStage가 갈아 끼운다. 한 번에 전장 하나만 산다
 export let STAGE, MAP, BASE, CAMPS, RESCUE, FINAL, PROPS, BUNS, RAID;
-export function useStage(s) { STAGE = s; ({ map: MAP, base: BASE, camps: CAMPS, rescue: RESCUE, final: FINAL, props: PROPS, buns: BUNS, raid: RAID } = s); }
+export function useStage(s) { STAGE = s; useHero(s.hero); ({ map: MAP, base: BASE, camps: CAMPS, rescue: RESCUE, final: FINAL, props: PROPS, buns: BUNS, raid: RAID } = s); }
 export const HOLD = 3;
 // 조운 기술. hit: 맞는 순간들, once: 기술 전체에서 대상마다 한 번, clip: [동작, 시작, 빠르기]
 const fan = (r, deg) => ({ s: 'fan', r, c: Math.cos(deg / 2 * Math.PI / 180) }), ring = (r, f = 0) => ({ s: 'ring', r, f }), lane = (l, w) => ({ s: 'lane', l, w });
-export const MOVES = {
+const MOVES0 = {
   n1: { dur: .34, hit: [.14], sh: fan(3.4, 140), dmg: 22, go: 1.0, clip: ['Sword_Combo_A', .05, 1.3] },
   n2: { dur: .34, hit: [.14], sh: fan(3.4, 150), dmg: 24, go: 1.0, clip: ['Sword_Combo_B', .05, 1.3] },
   n3: { dur: .4, hit: [.18], sh: fan(3.5, 150), dmg: 26, go: 1.0, clip: ['Sword_Combo_C', .3, 1.8] },
@@ -25,12 +25,28 @@ export const MOVES = {
   s3: { dur: 1.15, hit: [.46], sh: ring(6.2, .8), dmg: 150, go: .6, eff: 'burst', heavy: 2, gain: .4, quake: 1, clip: ['Sword_Slam_Charged', .42, 1.4] },
   s4: { dur: .8, hit: [.32], sh: lane(2.4, 3.4), dmg: 0, go: .6, heavy: 2, gain: .4, wave: { w: 3.4, sp: 26, far: 22, dmg: 120, eff: 'blow' }, clip: ['Sword_Lunge', .04, 1.0] },
 };
-export const SKILLS = ['s1', 's2', 's3', 's4'], COOL = [7, 11, 14, 10], SKILL_NAME = ['돌격', '회오리', '용오름', '청룡파'];
+export const SKILLS = ['s1', 's2', 's3', 's4'];
+const COOL0 = [7, 11, 14, 10];
 // 말: 이어 달린 거리 run + 출발점에서 멀어진 거리 away를 채우면 탄다. 적장이 near 안이면 안 탄다
 export const RIDE = { run: 22, away: 14, near: 12, speed: 12.5, up: .5, turn: 7, r: .7, still: .6, trod: 14, every: .6 };
 export const LIGHT = ['n1', 'n2', 'n3', 'n4', 'n5', 'n6'], CHARGE = ['c1', 'c2', 'c3', 'c4', 'c5', 'c6'];
-export const MUSOU = { len: 4, every: .2, r: 5.2, dmg: 26, end: .35, tail: .7, endR: 8, endDmg: 160, low: 1.4 };
-export const HERO = { hp: 1000, speed: 7.4, r: .45, dodge: 4.8, dodgeT: .5, dodgeSafe: .32, buffer: .25, comboGap: .45, gauge: .7, gaugeCap: 6, hurtGauge: .06 };
+const MUSOU0 = { len: 4, every: .2, r: 5.2, dmg: 26, end: .35, tail: .7, endR: 8, endDmg: 160, low: 1.4 };
+const HERO0 = { hp: 1000, speed: 7.4, r: .45, dodge: 4.8, dodgeT: .5, dodgeSafe: .32, buffer: .25, comboGap: .45, gauge: .7, gaugeCap: 6, hurtGauge: .06 };
+// 주인공 표. 조운(k 없음)은 위 숫자 그대로인 같은 객체를 쓴다. 다른 주인공은 여기서 한 번만 곱해 새 객체로 굳힌다
+// reach 닿는 거리, dmg 피해, slow 기술 시간 배율(동작 빠르기는 거꾸로 나눈다). 필살에도 거리와 피해를 곱한다
+const scaled = ({ reach, dmg, slow }, own = {}) => Object.freeze(Object.fromEntries(Object.entries(MOVES0).map(([id, m]) => { const v = { ...m, ...own[id] }, S = v.sh, W = v.wave, L = v.last; return [id, Object.freeze({ ...v, dur: v.dur * slow, hit: v.hit.map(h => h * slow), dmg: v.dmg * dmg, sh: { ...S, ...(S.r && { r: S.r * reach }), ...(S.l && { l: S.l * reach, w: S.w * reach }), ...(S.f && { f: S.f * reach }) }, clip: [v.clip[0], v.clip[1], v.clip[2] / slow], ...(v.safe && { safe: v.safe * slow }), ...(v.whirl && { whirl: v.whirl * slow }), ...(L && { last: { ...L, dmg: L.dmg * dmg } }), ...(W && { wave: { ...W, w: W.w * reach, far: W.far * reach, dmg: W.dmg * dmg } }) })]; })));
+const burst = ({ reach, dmg }) => Object.freeze({ ...MUSOU0, r: MUSOU0.r * reach, endR: MUSOU0.endR * reach, dmg: MUSOU0.dmg * dmg, endDmg: MUSOU0.endDmg * dmg });
+const GUAN = { reach: 1.12, dmg: 1.2, slow: 1.12 }, ZHANG = { reach: 1.05, dmg: 1.1, slow: 1 };
+export const HEROES = {
+  zhaoyun: { name: '조운', nick: '자룡', look: ['zhaoyun', 'dragon'], musou: '용담난무', skills: ['돌격', '회오리', '용오름', '청룡파'], cool: COOL0, moves: MOVES0, burst: MUSOU0, body: HERO0 },
+  guanyu: { name: '관우', nick: '운장', look: ['guanyu', 'glaive'], musou: '언월난무', skills: ['언월참', '반달베기', '땅울림', '초승달'], cool: [8, 11, 14, 9], moves: scaled(GUAN), burst: burst(GUAN), body: Object.freeze({ ...HERO0, hp: 1050, speed: 7 }) },
+  // 장비의 셋째 스킬은 호통: 땅을 치지 않고 둘레를 넓게 날린다
+  zhangfei: { name: '장비', nick: '익덕', look: ['zhangfei', 'glaive'], musou: '사모난무', skills: ['돌진', '사모회전', '호통', '사모관통'], cool: [6, 11, 15, 10], moves: scaled(ZHANG, { s3: { sh: ring(8), dmg: 95, eff: 'blow', go: 0 } }), burst: burst(ZHANG), body: Object.freeze({ ...HERO0, hp: 1200, speed: 7.3 }) },
+};
+for (const k in HEROES) HEROES[k].id = k;
+export let WHO, MOVES, COOL, SKILL_NAME, MUSOU, HERO;
+export function useHero(id = 'zhaoyun') { WHO = HEROES[id]; ({ moves: MOVES, cool: COOL, skills: SKILL_NAME, burst: MUSOU, body: HERO } = WHO); }
+useHero();
 // 병사: 체력·달리기·치는 거리·피해, wind 예고 → swing 휘두름 → rest 쉼
 export const KIND = [
   { name: 'turban0', hp: 60, sp: 4.3, reach: 2.3, dmg: 19, wind: .55, swing: .45 },

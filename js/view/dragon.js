@@ -3,12 +3,12 @@ import * as THREE from '../../vendor/three/three.module.min.js';
 import { U } from './light.js';
 const V3 = THREE.Vector3, W = { T: new THREE.Vector3(), A: new THREE.Vector3(), B: new THREE.Vector3(), Y: new THREE.Vector3(0, 1, 0) }, R = 84, K = 12; const CS = Array.from({ length: K + 1 }, (_, j) => Math.cos(j / K * 6.2832)), SN = Array.from({ length: K + 1 }, (_, j) => Math.sin(j / K * 6.2832)), cl = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x;
 const VS = 'attribute vec2 e; varying vec2 q; varying vec3 vN, vP; uniform mat4 m; void main(){ q = e; vec4 p = m * vec4(position,1.); vN = mat3(m) * normal; vP = p.xyz; gl_Position = projectionMatrix * viewMatrix * p; }';
-const FS = `precision highp float; varying vec2 q; varying vec3 vN, vP; uniform vec3 uEye, uSun; uniform float a, uTime;
+const FS = `precision highp float; varying vec2 q; varying vec3 vN, vP; uniform mat3 uHue; uniform vec3 uEye, uSun; uniform float a, uTime;
 void main(){
   vec3 N = normalize(vN), V = normalize(uEye - vP); if (dot(N,V) < 0.) N = -N; float f = pow(1. - max(dot(N,V),0.), 2.2), e = 0., belly = 0., fin = 0.;
   if (q.x >= 0.) { vec2 g = vec2(q.x * 120., q.y * 20.); g.y += step(1., mod(floor(g.x), 2.)) * .5; vec2 c = fract(g) - vec2(.75, .5); float r = length(c * vec2(.8, 1.)); e = smoothstep(.36, .5, r); belly = smoothstep(.16, .08, abs(q.y - .75)); fin = smoothstep(.085, .02, abs(q.y - .25)); }
   float d = max(dot(N, uSun), 0.), w = .7 + .3 * sin(q.x * 26. - uTime * 12.); vec3 c = mix(vec3(.01,.07,.26), vec3(.03,.30,.62), e); c = mix(c, vec3(.16,.36,.50), belly * .7); c = mix(c, vec3(.30,.75,1.05), fin); if (q.x < 0.) c = q.x < -1.5 ? vec3(.75,.62,.32) : vec3(.05,.26,.58);
-  c = c * (.42 + d * vec3(1.15,.95,.75)) + vec3(.10,.48,1.15) * (e * .30 * w + f * 1.25) + vec3(.8,.9,1.) * pow(max(dot(N, normalize(uSun + V)), 0.), 40.) * .7; if (q.x < -2.5) c = vec3(1.9,1.2,.3); float k = a * (q.x < 0. ? .92 : clamp(.42 + e * .22 + f * .5 + fin * .2, 0., .95)); gl_FragColor = vec4(c, 1.);
+  c = c * (.42 + d * vec3(1.15,.95,.75)) + vec3(.10,.48,1.15) * (e * .30 * w + f * 1.25) + vec3(.8,.9,1.) * pow(max(dot(N, normalize(uSun + V)), 0.), 40.) * .7; c = uHue * c; if (q.x < -2.5) c = vec3(1.9,1.2,.3); float k = a * (q.x < 0. ? .92 : clamp(.42 + e * .22 + f * .5 + fin * .2, 0., .95)); gl_FragColor = vec4(c, 1.);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
   gl_FragColor *= k; gl_FragColor.a *= .8;

@@ -80,7 +80,7 @@ const bakmang = {
 const jangpan = {
   id: 'jangpan', hard: 1.35, no: 28, name: '장판파', year: 208, where: '당양 장판', look: 'dust', foe: WEI, map: river(150, 4.6), base: null, goal: 'exit', chase: { every: 11, n: 14, max: 42 }, ally: { start: 8, max: 8 },
   story: '조조의 대군이 피난하는 백성을 덮쳤습니다. 흩어진 유비의 식구를 찾아 조운이 홀로 말머리를 돌립니다. 아이를 품고 다리까지 달리세요.', win: '아이는 품 안에서 곤히 자고 있었습니다. 다리 위에서 장비가 길을 막아섰습니다',
-  cast: { sunu: off('순우도', '조인의 부장', 1500, ['cheng', VIOLET, 'glaive']), mitcuk: pal('미축', '유비의 신하', ['liubei', TEAL, 'twin']), hahueun: off('하후은', '조조의 칼을 멘 장수', 1900, ['bao', VIOLET, 'mace'], { moves: ['slash', 'big', 'rush'] }), anmyeong: off('안명', '조홍의 부장', 2300, ['liang', RUST, 'glaive']), janghap: off('장합', '조조군 장수', 3000, ['dengmao', VIOLET, 'glaive'], { sp: 5.2, hunt: 1, moves: ['slash', 'combo', 'big', 'rush'], flee: '장합이 놀라 물러났습니다' }), jongsin: off('종신', '하후돈의 부장', 2000, ['dengmao', INK, 'glaive']), jongjin: off('종진', '종신의 형', 1700, ['cheng', INK, 'glaive'], { hunt: 1 }), jangbi: pal('장비', '연나라 사람', ['bao', INK, 'glaive']) },
+  cast: { sunu: off('순우도', '조인의 부장', 1500, ['cheng', VIOLET, 'glaive']), mitcuk: pal('미축', '유비의 신하', ['liubei', TEAL, 'twin']), hahueun: off('하후은', '조조의 칼을 멘 장수', 1900, ['bao', VIOLET, 'mace'], { moves: ['slash', 'big', 'rush'] }), anmyeong: off('안명', '조홍의 부장', 2300, ['liang', RUST, 'glaive']), janghap: off('장합', '조조군 장수', 3000, ['dengmao', VIOLET, 'glaive'], { sp: 5.2, hunt: 1, moves: ['slash', 'combo', 'big', 'rush'], flee: '장합이 놀라 물러났습니다' }), jongsin: off('종신', '하후돈의 부장', 2000, ['dengmao', INK, 'glaive']), jongjin: off('종진', '종신의 형', 1700, ['cheng', INK, 'glaive'], { hunt: 1 }), jangbi: pal('장비', '연나라 사람', ['zhangfei', null, 'glaive']) },
   camps: [{ id: 0, name: '버려진 수레 길', x: 32, z: 80, r: 8.5, officer: 'hahueun', quota: 48, gift: 'sword' }, { id: 1, name: '언덕 아래 큰길', x: 2, z: 100, r: 8.5, officer: 'jongsin', quota: 50 }, { id: 2, name: '무너진 우물가', x: -30, z: 122, r: 8, officer: 'anmyeong', quota: 54, gift: 'child' }],
   rescue: { x: -20, z: 46, at: 4, limit: 90, siege: 26, foe: 'sunu', lord: 'mitcuk' }, final: { x: 0, z: 176, r: 9, quota: 0, officers: [], friend: 'jangbi', text: '아이를 품고 다리 건너 장비에게 가세요' },
   ambush: [{ on: 'gate', x: 6, z: 124, n: 26, officer: 'janghap', title: '장합이 길을 막는다', text: '싸우든 비켜 가든 다리까지 가면 됩니다' }, { on: 'zone', x: 0, z: 136, r: 12, need: 'gate', n: 14, px: -22, pz: 132, officer: 'jongjin', title: '종진', text: '다리 앞까지 쫓아왔습니다' }],
@@ -109,7 +109,7 @@ const gyeyang = {
 const janggang = {
   id: 'janggang', hard: 1.15, no: 38, name: '장강의 아두', year: 212, where: '유강 나루', look: 'morning', foe: WU, map: river(112, 5, 7), base: null, goal: 'boss', limit: { t: 330, text: '배가 아두를 싣고 떠났습니다' }, ally: { start: 16, max: 18 },
   story: '손부인이 어린 아두를 데리고 오나라 배에 올랐습니다. 배가 떠나기 전에 나루를 뚫고 배다리를 건너 아이를 되찾으세요.', win: '아두를 안아 들었습니다. 배는 빈 돛으로 강을 내려갔습니다',
-  cast: { sasa: off('나루지기 장수', '오나라 군', 1900, ['cheng', RED, 'glaive']), sugun: off('물길 대장', '오나라 군', 2100, ['liang', RED, 'mace']), juseon: boss('주선', '배를 맡은 장수', 4200, ['dengmao', RED, 'glaive']), jangbi: pal('장비', '연나라 사람', ['bao', INK, 'glaive']) },
+  cast: { sasa: off('나루지기 장수', '오나라 군', 1900, ['cheng', RED, 'glaive']), sugun: off('물길 대장', '오나라 군', 2100, ['liang', RED, 'mace']), juseon: boss('주선', '배를 맡은 장수', 4200, ['dengmao', RED, 'glaive']), jangbi: pal('장비', '연나라 사람', ['zhangfei', null, 'glaive']) },
   camps: [{ id: 0, name: '아래 나루', x: 32, z: 62, r: 8.5, officer: 'sasa', quota: 44 }, { id: 1, name: '위 나루', x: -30, z: 86, r: 8.5, officer: 'sugun', quota: 50 }],
   rescue: null, volley: { every: 6, n: 4, r: 1.9, dmg: 55, z0: 74, z1: 108, until: 1 }, final: { x: 0, z: 152, quota: 54, officers: ['juseon'], friend: 'jangbi', text: '배다리를 건너 주선을 쓰러뜨리세요' }, raid: null, chase: { every: 24, n: 9, max: 20 },
   props: [...K('ship', 5.5, [-29, 158], [30, 162], [-20, 183], [22, 186], [48, 143]), ...K('water', 10, [-31, 159, 11], [32, 163, 11], [-21, 184], [23, 187], [49, 143, 9], [-49, 138, 9]), ...K('crates', 1.3, [24, 56], [38, 70], [40, 58], [-22, 80], [-38, 92], [-36, 78], [10, 98], [-9, 142], [10, 144]), ...K('tower', 1.5, [22, 70], [-20, 94]), ...K('house', 3.2, [44, 48], [-46, 70], [-20, 30], [24, 28]), ...K('water', 6, [48, 92, 7], [-50, 98, 5]), ...T([8, 40], [-10, 52], [-44, 40], [50, 28], [4, 76], [-52, 30], [16, 90]), ...K('rock', 1.4, [-8, 68], [46, 76])],
@@ -163,4 +163,84 @@ const gigok = {
   props: [...K('cliff', 7, [-52, 20, 9], [-54, 44, 8], [-50, 66, 8], [-54, 88, 8], [-52, 116, 9], [52, 22, 9], [54, 46, 8], [50, 92, 9], [54, 114, 8], [-34, 154, 9], [-40, 174, 9], [-28, 190, 8], [34, 156, 9], [40, 176, 9], [28, 191, 8]), ...K('cliff', 5, [2, 72, 5], [12, 112, 4.5], [-16, 74, 4]), ...K('tent', 2.4, [39, 66], [-36, 104]), ...K('crates', 1.2, [22, 66], [-20, 104], [8, 40]), ...K('cart', 1.5, [6, 28], [-18, 36], [-4, 94]), ...T([-24, 26], [22, 32], [-34, 52], [36, 52], [20, 90], [40, 82], [-36, 86], [-12, 118], [26, 124], [-26, 124], [-16, 160], [16, 162], [12, 178], [-12, 180])],
   buns: [[34, 74], [26, 70], [-32, 100], [-24, 96], [5, 20], [-6, 154], [6, 156]], paths: [[[0, 4], [-4, 26], [-10, 46], [10, 60], [16, 90], [0, 124], [0, 136], [0, 190]], [[10, 60], [30, 72], [16, 90]], [[16, 90], [-28, 98], [0, 124]]],
 };
-export const STAGES = [field, banha, yeonam, sinya, bakmang, jangpan, jeokbyeok, gyeyang, janggang, hansu, iryeong, nammang, bongmyeong, gigok];
+// ── 관우와 장비 이야기(saga 1) ── hero: 직접 움직이는 장수
+const A = (id, name, title) => ({ name, title, hp: 9999, sp: 5.2, moves: ['slash', 'combo'], look: [id, null, id === 'liubei' ? 'twin' : 'glaive'] });
+const DONG = { body: 'armor', cloth: [.12, .10, .09], flag: '#3a2f2a' }, HAN = { body: 'armor', cloth: [.28, .22, .10], flag: '#7a6a35' }, LIANG = { body: 'armor', cloth: [.30, .27, .22], flag: '#7d7466' };
+const sasu = {
+  id: 'sasu', saga: 1, hero: 'guanyu', hard: 1, no: 3, name: '사수관', year: 190, where: '사수관 앞', look: 'dust', foe: DONG, map: map({ wall: 104, gate: 7, half: 2.4, kind: 'fort' }), base: base('제후 진영'), goal: 'boss', limit: { t: 250, text: '술이 다 식었습니다', left: '술이 식기까지' },
+  story: '화웅이 제후들의 장수를 잇달아 베었습니다. 말단 궁수 관우가 나서자 조조가 더운 술을 따릅니다. 관우는 돌아와서 마시겠다고 했습니다.', win: '화웅의 머리가 땅에 놓였을 때, 따라 둔 술은 아직 따뜻했습니다',
+  cast: { hojin: off('호진', '화웅의 부장', 1900, ['cheng', INK, 'glaive']), jojam: off('조잠', '화웅의 부장', 2100, ['liang', RUST, 'mace']), hwaung: boss('화웅', '동탁의 맹장', 4300, ['bao', RUST, 'glaive']) },
+  camps: [{ id: 0, name: '길목 진영', x: 24, z: 48, r: 8.5, officer: 'hojin', quota: 46 }, { id: 1, name: '관문 앞 진영', x: -8, z: 74, r: 8.5, officer: 'jojam', quota: 52 }],
+  rescue: null, final: { x: 0, z: 142, quota: 50, officers: ['hwaung'], text: '술이 식기 전에 화웅을 베세요' }, raid: { ...RAID, first: 60 },
+  props: [...CAMP0, ...K('tent', 2.6, [-20, 80], [34, 52], [-16, 154], [16, 154], [-26, 140], [27, 140]), ...K('crates', 1.4, [-19, 66], [34, 42], [-10, 150], [11, 152]), ...K('tower', 1.5, [5, 66], [14, 56], [-11, 92], [11, 92]), ...K('rock', 1.8, [-34, 56], [40, 66], [-40, 84], [42, 86]), ...K('cliff', 8, [-52, 112, 9], [53, 114, 9], [-54, 140], [55, 142]), ...T([-30, 30], [30, 30], [-44, 46], [46, 36], [-38, 168], [36, 170], [-20, 180], [22, 182])],
+  buns: [[28, 52], [20, 44], [-12, 78], [-4, 70], [-7, 134], [7, 134]], paths: [[[0, 0], [0, 36], [-8, 74], [0, 104], [0, 142]], [[0, 26], [24, 48], [2, 66]]],
+};
+const horo = {
+  id: 'horo', saga: 1, hero: 'zhangfei', hard: 1, no: 4, name: '호로관', year: 190, where: '호로관 앞', look: 'noon', foe: DONG, map: map({ wall: 134, gate: 7, half: 2.4, kind: 'fort' }), base: base('제후 진영'), goal: 'boss',
+  story: '적토마를 탄 여포를 아무도 막지 못합니다. 장비가 사모를 들고 뛰쳐나가고, 관우와 유비가 뒤를 따릅니다.', win: '세 사람이 번갈아 몰아치자 여포가 말 머리를 돌렸습니다. 세 형제의 이름이 이날 알려졌습니다',
+  cast: { iyu: off('이각', '동탁의 장수', 2200, ['cheng', RUST, 'glaive']), gwaksa: off('곽사', '동탁의 장수', 2300, ['bao', INK, 'mace'], { moves: ['slash', 'big', 'rush'] }), yeopo: boss('여포', '적토마의 주인', 5200, ['dengmao', RED, 'glaive'], { sp: 5.6, flee: '여포가 관문 안으로 물러났습니다' }), liubei: A('liubei', '유비', '맏형'), guanyu: A('guanyu', '관우', '둘째 형') },
+  camps: [{ id: 0, name: '동쪽 언덕', x: -32, z: 62, r: 9, officer: 'iyu', quota: 50 }, { id: 1, name: '서쪽 언덕', x: 32, z: 84, r: 9, officer: 'gwaksa', quota: 54 }],
+  rescue: null, final: { x: 0, z: 170, quota: 60, officers: ['yeopo'], friend: ['liubei', 'guanyu'], text: '형들과 함께 여포를 물리치세요' }, raid: RAID,
+  props: [...CAMP0, ...K('tent', 2.6, [-41, 58], [-40, 72], [42, 80], [41, 94], [-18, 184], [18, 184]), ...K('crates', 1.4, [-26, 52], [24, 92], [-12, 182], [12, 182]), ...K('tower', 1.5, [-24, 72], [24, 74], [-11, 122], [11, 122]), ...K('rock', 1.8, [-8, 60], [10, 98], [-46, 100], [46, 48]), ...T([-22, 34], [22, 38], [-48, 34], [48, 30], [-34, 112], [36, 114], [-40, 160], [40, 162], [-36, 186], [36, 188])],
+  buns: [[-36, 66], [-28, 58], [36, 88], [28, 80], [-7, 160], [7, 160]], paths: [[[0, 0], [0, 46], [0, 100], [0, 134], [0, 170]], [[0, 36], [-32, 62], [0, 96]], [[0, 54], [32, 84], [0, 112]]],
+};
+const baekma = {
+  id: 'baekma', saga: 1, hero: 'guanyu', hard: 1, no: 16, name: '백마', year: 200, where: '백마 벌판', look: 'morning', foe: YUAN, map: map({ wall: 128, gate: 8 }), base: base('조조 진영'), goal: 'boss',
+  story: '잠시 조조에게 몸을 맡긴 관우가 은혜를 갚으려 나섭니다. 언덕 아래 원소의 대군 한가운데, 깃발 덮개 밑에 안량이 서 있습니다.', win: '관우가 만 명 사이로 말을 달려 안량을 베고 돌아왔습니다. 아무도 앞을 막지 못했습니다',
+  cast: { sunu: off('순우경', '원소의 장수', 2200, ['liang', OCHRE, 'mace'], { flee: '순우경이 진영을 버리고 달아났습니다' }), wonbu: off('선봉장', '원소군 부장', 2200, ['cheng', OCHRE, 'glaive'], { moves: ['slash', 'combo', 'rush'] }), anryang: boss('안량', '원소의 맹장', 4600, ['dengmao', OCHRE, 'glaive']) },
+  camps: [{ id: 0, name: '원소군 선봉', x: -20, z: 66, r: 9.5, officer: 'wonbu', quota: 66 }, { id: 1, name: '원소군 좌군', x: 30, z: 92, r: 9.5, officer: 'sunu', quota: 66 }],
+  rescue: null, final: { x: 0, z: 166, quota: 74, officers: ['anryang'], text: '깃발 덮개 아래의 안량을 베세요' }, ambush: [{ on: 'cross', x: 24, z: 146, n: 18, title: '원소의 대군', text: '좌우에서 군사가 몰려옵니다' }], raid: RAID,
+  props: [...CAMP0, ...K('tent', 2.6, [-31, 62], [-30, 74], [41, 90], [40, 102], [-20, 178], [20, 178], [-32, 168], [33, 170]), ...K('crates', 1.4, [-12, 56], [22, 102], [-14, 176], [14, 176]), ...K('tower', 1.5, [-10, 74], [20, 84], [-13, 116], [13, 116]), ...line(-50, 40, -30, 44), ...line(30, 44, 50, 40), ...T([-24, 30], [26, 30], [-48, 60], [50, 66], [-46, 104], [2, 110], [-42, 150], [44, 148])],
+  buns: [[-24, 70], [-16, 62], [34, 96], [26, 88], [-8, 156], [8, 156]], paths: [[[0, 0], [0, 40], [-20, 66], [4, 96], [0, 128], [0, 166]], [[0, 44], [30, 92], [4, 112]]],
+};
+const ogwan = {
+  id: 'ogwan', saga: 1, hero: 'guanyu', hard: 1, no: 18, name: '다섯 관문', year: 200, where: '동령관에서 황하까지', look: 'autumn', foe: WEI, map: map({ wall: 148, gate: 6, half: 2.4, kind: 'fort' }), base: null, goal: 'exit', order: 1, chase: { every: 20, n: 9, max: 24 }, ally: { start: 10, max: 12 },
+  story: '형님이 살아 있다는 소식을 들었습니다. 관우는 받은 재물을 모두 봉해 두고 두 형수를 모시고 떠납니다. 통행증이 없는 관우를 관문마다 막아섭니다.', win: '다섯 관문을 지나며 여섯 장수를 베었습니다. 강 건너에 형님이 있습니다',
+  cast: { gongsu: off('공수', '동령관을 지키는 장수', 1700, ['cheng', VIOLET, 'glaive']), maengtan: off('맹탄', '낙양의 부장', 1600, ['liang', INK, 'mace']), hanbok: off('한복', '낙양 태수', 1900, ['dengmao', TEAL, 'glaive']), byeonhui: off('변희', '사수관을 지키는 장수', 2000, ['bao', RUST, 'mace'], { moves: ['slash', 'big', 'rush'] }), wangsik: off('왕식', '형양 태수', 2100, ['liang', VIOLET, 'glaive'], { moves: ['slash', 'combo', 'rush'] }), jingi: boss('진기', '황하 나루의 장수', 3000, ['dengmao', INK, 'glaive']) },
+  camps: [{ id: 0, name: '동령관', x: -24, z: 40, r: 8, officer: 'gongsu', quota: 40 }, { id: 1, name: '낙양 관문', x: 26, z: 70, r: 8, officer: 'hanbok', quota: 44 }, { id: 2, name: '사수관 절', x: -24, z: 99, r: 8, officer: 'byeonhui', quota: 46 }, { id: 3, name: '형양성', x: 22, z: 126, r: 8, officer: 'wangsik', quota: 46 }],
+  rescue: null, final: { x: 0, z: 188, r: 7, quota: 36, officers: ['jingi'], fx: 0, fz: 168, text: '황하 나루까지 빠져나가세요' },
+  ambush: [{ on: 'camp', v: 1, x: 4, z: 60, n: 12, officer: 'maengtan', title: '맹탄', text: '낙양의 장수가 길을 막습니다' }],
+  props: [...K('house', 3, [-38, 36], [40, 64], [40, 78], [-38, 94], [-38, 106], [36, 122]), ...line(-58, 54, -17, 54), ...line(15, 85, 58, 85), ...line(-58, 114, -15, 114), ...K('tower', 1.5, [-19, 52], [17, 83], [-17, 112], [-12, 136], [12, 138]), ...K('crates', 1.4, [-14, 34], [15, 64], [36, 56], [-13, 104], [32, 134]), ...K('cart', 1.5, [6, 10], [-6, 6]), ...K('rock', 1.8, [44, 36], [-46, 74], [46, 106]), ...T([18, 30], [32, 44], [-42, 22], [-32, 66], [-8, 76], [20, 104], [48, 134], [-40, 134], [-24, 164], [24, 164], [-34, 182], [34, 184])],
+  buns: [[-28, 44], [-20, 36], [30, 74], [22, 66], [-28, 103], [-20, 95], [26, 130], [18, 122], [6, 158], [-6, 158]], paths: [[[0, 0], [-10, 28], [-24, 40], [0, 56], [26, 70], [0, 88], [-24, 99], [0, 114], [22, 126], [0, 148], [0, 190]]],
+};
+const jangpangyo = {
+  id: 'jangpangyo', saga: 1, hero: 'zhangfei', hard: 1, no: 29, name: '장판교', year: 208, where: '당양 장판교', look: 'dust', foe: WEI, map: river(76, 5, 5.5), base: null, goal: 'hold', start: [0, 58], ally: { start: 6, max: 6 },
+  hold: { t: 150, line: 26, leak: 25, every: [7, 5], n: [16, 24], text: '적이 다리를 지나 백성을 덮쳤습니다', officers: [{ t: 25, id: 'hahugeol', text: '조조 곁을 지키던 장수가 나옵니다' }, { t: 68, id: 'akjin', text: '조조의 선봉이 다리로 옵니다' }, { t: 108, id: 'janghap', text: '하북의 명장이 나옵니다' }] },
+  story: '백성이 달아날 시간을 벌어야 합니다. 장비가 다리 위에 홀로 말을 세우고 조조의 대군을 노려봅니다. 나는 연나라 사람 장비다.', win: '벼락같은 호통에 조조의 대군이 물러섰습니다. 백성은 무사히 강가에 닿았습니다',
+  cast: { hahugeol: off('하후걸', '조조의 곁을 지키는 장수', 1500, ['cheng', VIOLET, 'glaive']), akjin: off('악진', '조조군 선봉', 2300, ['bao', TEAL, 'mace'], { moves: ['slash', 'combo', 'rush'], flee: '악진이 다리 건너로 물러났습니다' }), janghap: off('장합', '조조군 장수', 2700, ['dengmao', VIOLET, 'glaive'], { sp: 5, moves: ['slash', 'combo', 'big', 'rush'], flee: '장합이 군사를 거두었습니다' }) },
+  camps: [], rescue: null, final: { x: 0, z: 100, quota: 0, officers: [], text: '적이 다리를 넘지 못하게 막으세요' }, raid: null,
+  props: [...K('cart', 1.5, [-14, 20], [13, 18], [-24, 12], [26, 10]), ...K('crates', 1.4, [-10, 12], [18, 24]), ...K('rock', 1.8, [-22, 52], [24, 50], [-40, 40], [42, 44], [-20, 100], [22, 98]), ...T([-16, 44], [18, 40], [-30, 60], [32, 62], [-46, 24], [48, 26], [-34, 92], [36, 94], [-24, 112], [26, 114], [-44, 118], [46, 116], [-14, 140], [14, 142], [-38, 150], [38, 152]), ...K('cliff', 7, [-54, 100, 8], [55, 98, 8])],
+  buns: [[-8, 50], [8, 50], [-12, 34], [12, 34], [0, 40]], paths: [[[0, 0], [0, 40], [0, 76], [0, 120], [0, 190]]],
+};
+const jangsa = {
+  id: 'jangsa', saga: 1, hero: 'guanyu', hard: 1, no: 34, name: '장사성', year: 209, where: '장사', look: 'overcast', foe: HAN, map: map({ wall: 136, gate: 6, half: 2.4, kind: 'fort' }), base: base('관우 본진'), goal: 'boss', volley: { every: 6.5, n: 4, r: 1.9, dmg: 55, z0: 76, z1: 132, until: 1 },
+  story: '오백 군사로 장사를 치러 왔습니다. 성에는 예순이 넘은 명궁 황충이 있습니다. 백 걸음 밖의 버들잎을 맞힌다는 사람입니다.', win: '황충이 관우의 투구 끈만 맞히고 활을 내렸습니다. 어제 살려 준 은혜를 갚은 것입니다',
+  cast: { yangryeong: off('양령', '장사의 장수', 2100, ['cheng', OCHRE, 'glaive']), seongmun: off('성문장', '한현의 부장', 2300, ['bao', INK, 'mace'], { moves: ['slash', 'big', 'rush'] }), hwangchung: boss('황충', '늙은 명궁', 4700, ['jiao', OCHRE, 'glaive'], { sp: 4.9, moves: ['slash', 'combo', 'big', 'bolts'], flee: '황충이 활을 거두고 성을 열었습니다' }) },
+  camps: [{ id: 0, name: '들판 진영', x: 28, z: 60, r: 9, officer: 'yangryeong', quota: 50 }, { id: 1, name: '성 앞 궁수 진영', x: -24, z: 98, r: 9, officer: 'seongmun', quota: 54 }],
+  rescue: null, final: { x: 0, z: 170, quota: 58, officers: ['hwangchung'], text: '성안의 황충과 겨루세요' }, raid: RAID,
+  props: [...CAMP0, ...K('tent', 2.6, [38, 56], [37, 68], [-35, 94], [-34, 106]), ...K('house', 3, [-24, 160], [24, 160], [-26, 178], [26, 178], [-14, 188], [14, 188]), ...K('crates', 1.4, [20, 52], [-14, 104], [-30, 86], [34, 78]), ...K('tower', 1.5, [18, 68], [-12, 90], [-11, 124], [11, 124]), ...K('rock', 1.8, [-40, 60], [44, 96]), ...T([-20, 40], [-36, 30], [38, 32], [-6, 70], [14, 92], [46, 44], [-48, 76], [40, 118], [-42, 120])],
+  buns: [[32, 64], [24, 56], [-28, 102], [-20, 94], [-7, 160], [7, 160]], paths: [[[0, 0], [0, 40], [6, 80], [0, 136], [0, 170]], [[0, 34], [28, 60], [6, 84]], [[4, 76], [-24, 98], [0, 124]]],
+};
+const gamaeng = {
+  id: 'gamaeng', saga: 1, hero: 'zhangfei', hard: 1, no: 41, name: '가맹관', year: 214, where: '가맹관', look: 'night', foe: LIANG, map: map({ wall: 122, gate: 8 }), base: base('가맹관'), goal: 'boss',
+  story: '서량의 마초가 가맹관 아래에 왔습니다. 낮에 백 합을 겨루고도 끝이 나지 않자, 장비가 횃불을 밝히고 다시 나갑니다.', win: '밤새 겨루고도 승부가 나지 않았습니다. 며칠 뒤 마초는 유비의 사람이 되었습니다',
+  cast: { yangbaek: off('양백', '장로의 장수', 2000, ['liang', OCHRE, 'mace']), madae: off('마대', '마초의 사촌 아우', 2500, ['cheng', BLUE, 'glaive'], { sp: 5.2, moves: ['slash', 'combo', 'rush'], flee: '마대가 말을 돌려 물러났습니다' }), macho: boss('마초', '비단 갑옷의 맹장', 5200, ['dengmao', BLUE, 'glaive'], { sp: 5.7, flee: '날이 밝자 마초가 창을 거두었습니다' }) },
+  camps: [{ id: 0, name: '한중군 진영', x: 32, z: 58, r: 9, officer: 'yangbaek', quota: 50 }, { id: 1, name: '서량 기병 진영', x: -28, z: 84, r: 9, officer: 'madae', quota: 56 }],
+  rescue: null, final: { x: 0, z: 160, quota: 56, officers: ['macho'], text: '횃불 아래에서 마초와 겨루세요' }, raid: { ...RAID, every: 44 },
+  props: [...CAMP0, ...K('tent', 2.6, [42, 54], [41, 66], [-39, 80], [-38, 92], [-20, 172], [20, 172]), ...K('crates', 1.4, [24, 68], [-18, 92], [-12, 170], [12, 170]), ...K('tower', 1.5, [22, 50], [-18, 76], [-13, 110], [13, 110], [-16, 148], [16, 148]), ...K('rock', 1.8, [-8, 56], [12, 90], [-48, 58], [48, 84]), ...K('cliff', 8, [-54, 110, 9], [54, 112, 9], [-54, 140], [54, 142]), ...T([-24, 36], [22, 32], [-46, 40], [46, 38], [30, 100], [-36, 180], [36, 182], [-8, 188], [10, 190])],
+  buns: [[36, 62], [28, 54], [-32, 88], [-24, 80], [-8, 150], [8, 150]], paths: [[[0, 0], [0, 44], [0, 90], [0, 122], [0, 160]], [[0, 34], [32, 58], [4, 82]], [[0, 60], [-28, 84], [0, 108]]],
+};
+const beonseong = {
+  id: 'beonseong', saga: 1, hero: 'guanyu', hard: 1, no: 48, name: '번성 수공', year: 219, where: '번성 증구천', look: 'overcast', foe: WEI, map: map({ wall: 136, gate: 7, half: 2.4, kind: 'fort' }), base: base('관우 본진'), goal: 'boss', order: 1,
+  story: '열흘째 비가 내립니다. 우금의 일곱 군대가 낮은 골짜기에 진을 쳤습니다. 관우는 배를 마련하고 양강의 물길을 막아 두었습니다.', win: '일곱 군대가 물에 잠겼습니다. 관을 메고 싸우던 방덕은 끝내 무릎 꿇지 않았습니다',
+  cast: { dukjang: off('둑지기', '조조군 부장', 2000, ['cheng', INK, 'glaive']), ugeum: off('우금', '일곱 군대의 대장', 2900, ['liang', TEAL, 'glaive'], { moves: ['slash', 'combo', 'big'], flee: '우금이 무릎을 꿇고 항복했습니다' }), bangdeok: boss('방덕', '관을 메고 온 장수', 5400, ['bao', VIOLET, 'glaive'], { sp: 5.3 }) },
+  camps: [{ id: 0, name: '양강 둑', x: -34, z: 58, r: 8.5, officer: 'dukjang', quota: 46 }, { id: 1, name: '우금의 진영', x: 16, z: 96, r: 10, officer: 'ugeum', quota: 66 }],
+  rescue: null, final: { x: 0, z: 170, quota: 60, officers: ['bangdeok'], text: '번성 앞의 방덕을 쓰러뜨리세요' }, raid: { ...RAID, every: 46 },
+  flood: { title: '둑이 터졌다', text: '물이 진영을 덮칩니다. 물에 잠긴 병사들이 쓰러집니다' },
+  fire: [[4, 94, 8], [28, 100, 8], [16, 80, 7], [18, 112, 7], [-8, 78, 6], [36, 84, 7]].map(([x, z, r]) => ({ x, z, r, on: 'own', v: 0, water: 1 })),
+  props: [...CAMP0, ...K('water', 7, [-50, 52, 6], [-51, 66, 6]), ...K('tent', 2.6, [-22, 66], [28, 90], [29, 106], [2, 104], [-20, 182], [20, 182]), ...K('crates', 1.4, [-24, 50], [6, 84], [-12, 180], [12, 180]), ...K('tower', 1.5, [-22, 58], [32, 96], [-11, 124], [11, 124]), ...K('ship', 5.5, [48, 52]), ...K('water', 9, [50, 52]), ...T([-20, 32], [24, 36], [-44, 32], [46, 30], [-34, 86], [-42, 108], [44, 116], [-40, 152], [40, 154], [-34, 180], [34, 182])],
+  buns: [[-38, 62], [-30, 54], [20, 88], [12, 104], [-7, 160], [7, 160]], paths: [[[0, 0], [0, 40], [10, 74], [16, 96], [0, 124], [0, 170]], [[0, 36], [-34, 58], [0, 74]]],
+};
+// 이야기 묶음: 묶음마다 따로 앞에서부터 열린다
+export const SAGAS = [{ name: '조운 이야기', done: '조운의 싸움을 모두 이겼습니다', stages: [field, banha, yeonam, sinya, bakmang, jangpan, jeokbyeok, gyeyang, janggang, hansu, iryeong, nammang, bongmyeong, gigok] }, { name: '관우와 장비 이야기', done: '관우와 장비의 싸움을 모두 이겼습니다', stages: [sasu, horo, baekma, ogwan, jangpangyo, jangsa, gamaeng, beonseong] }];
+export const STAGES = SAGAS.flatMap(g => g.stages);
