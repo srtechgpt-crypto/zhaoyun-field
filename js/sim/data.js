@@ -2,7 +2,7 @@
 export const DT = 1 / 60;
 // 전장에 딸린 값은 stages.js에 있고 useStage가 갈아 끼운다. 한 번에 전장 하나만 산다
 export let STAGE, MAP, BASE, CAMPS, RESCUE, FINAL, PROPS, BUNS, RAID;
-export function useStage(s) { STAGE = s; useHero(s.hero); ({ map: MAP, base: BASE, camps: CAMPS, rescue: RESCUE, final: FINAL, props: PROPS, buns: BUNS, raid: RAID } = s); }
+export function useStage(s, grow) { STAGE = s; useHero(s.hero, grow); ({ map: MAP, base: BASE, camps: CAMPS, rescue: RESCUE, final: FINAL, props: PROPS, buns: BUNS, raid: RAID } = s); }
 export const HOLD = 3;
 // 조운 기술. hit: 맞는 순간들, once: 기술 전체에서 대상마다 한 번, clip: [동작, 시작, 빠르기]
 const fan = (r, deg) => ({ s: 'fan', r, c: Math.cos(deg / 2 * Math.PI / 180) }), ring = (r, f = 0) => ({ s: 'ring', r, f }), lane = (l, w) => ({ s: 'lane', l, w });
@@ -45,7 +45,13 @@ export const HEROES = {
 };
 for (const k in HEROES) HEROES[k].id = k;
 export let WHO, MOVES, COOL, SKILL_NAME, MUSOU, HERO;
-export function useHero(id = 'zhaoyun') { WHO = HEROES[id]; ({ moves: MOVES, cool: COOL, skills: SKILL_NAME, burst: MUSOU, body: HERO } = WHO); }
+// 성장 1점마다: a 기본 공격·강·필살 피해, h 최대 체력, s 스킬 피해와 쉬는 시간
+export const GROW = { a: .07, h: .06, s: .06, cool: .03 };
+const grown = (w, { a, h, s }) => { const A = 1 + GROW.a * a, K = 1 + GROW.s * s; return { ...w, moves: Object.fromEntries(Object.entries(w.moves).map(([id, m]) => { const q = SKILLS.includes(id) ? K : A; return [id, { ...m, dmg: m.dmg * q, ...(m.last && { last: { ...m.last, dmg: m.last.dmg * q } }), ...(m.wave && { wave: { ...m.wave, dmg: m.wave.dmg * q } }) }]; })), cool: w.cool.map(c => c * (1 - GROW.cool * s)), burst: { ...w.burst, dmg: w.burst.dmg * A, endDmg: w.burst.endDmg * A }, body: { ...w.body, hp: Math.round(w.body.hp * (1 + GROW.h * h)) } }; };
+export function useHero(id = 'zhaoyun', grow = null) { WHO = HEROES[id]; ({ moves: MOVES, cool: COOL, skills: SKILL_NAME, burst: MUSOU, body: HERO } = grow && grow.a + grow.h + grow.s ? grown(WHO, grow) : WHO); }
+// 이야기 안 순서 i(0부터)만큼 적이 세진다: 체력, 주인공이 받는 피해, 적장이 쉬는 시간
+export const RISE = { hp: .035, dmg: .025, rest: .015 };
+export const might = i => ({ hp: 1 + RISE.hp * i, dmg: 1 + RISE.dmg * i, rest: 1 / (1 + RISE.rest * i) });
 useHero();
 // 병사: 체력·달리기·치는 거리·피해, wind 예고 → swing 휘두름 → rest 쉼
 export const KIND = [

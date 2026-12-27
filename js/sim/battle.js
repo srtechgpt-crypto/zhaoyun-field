@@ -1,7 +1,7 @@
 // 전투 계산(화면과 무관). step()은 60분의 1초 고정. 화면은 ev에 쌓인 일을 꺼내 그린다.
 // 한 걸음의 순서: 입력 → 조운 → 병사 → 장수 → 번개 → 구출 → 점령 → 증원 → 본진 → 승패(패배 우선)
 import { STAGES } from './stages.js';
-import { useStage, DT, MAP, BASE, CAMPS, RESCUE, FINAL, HOLD, PROPS, BUNS, MOVES, LIGHT, CHARGE, SKILLS, COOL, RIDE, MUSOU, HERO, KIND, OFFICERS, OMOVES, CAP, RAID } from './data.js';
+import { useStage, might, DT, MAP, BASE, CAMPS, RESCUE, FINAL, HOLD, PROPS, BUNS, MOVES, LIGHT, CHARGE, SKILLS, COOL, RIDE, MUSOU, HERO, KIND, OFFICERS, OMOVES, CAP, RAID } from './data.js';
 export const S = { FREE: 0, RUN: 1, IDLE: 2, WIND: 3, SWING: 4, STUN: 5, AIR: 6, DOWN: 7, RISE: 8, DEAD: 9 };
 export const N = 260;
 const G_RAID = 4, G_SIEGE = 5, G_FINAL = 3, G_HUNT = 6, G_ALLY = 10, ORDER = ['musou', 'dodge', ...SKILLS, 'charge', 'light'], CELL = 3, GW = 42, GH = 70, GRAV = 22;
@@ -11,8 +11,8 @@ const scan = () => { NEARP = Array.from({ length: GW * GH }, () => null); PROPS.
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v, wrap = a => { a %= Math.PI * 2; return a > Math.PI ? a - Math.PI * 2 : a < -Math.PI ? a + Math.PI * 2 : a; };
 const turn = (a, b, m) => { const d = wrap(b - a); return wrap(a + clamp(d, -m, m)); };
 export class Battle {
-  constructor(seed = 1, stage = STAGES[0]) {
-    this.stage = stage; useStage(stage); scan();
+  constructor(seed = 1, stage = STAGES[0], grow = null) {
+    this.stage = stage; useStage(stage, grow); this.pw = might(stage.rise ?? 0); scan();
     this.seed = seed >>> 0 || 1; this.t = 0; this.tick = 0; this.ev = []; this.kills = 0; this.morale = 0; this.result = null; this.gate = false; this.serial = 0; this.combo = 0; this.comboT = 0;
     const f = () => new Float32Array(N), b = () => new Uint8Array(N);
     Object.assign(this, { st: b(), team: b(), kind: b(), grp: b(), tok: b(), foe: new Int16Array(N).fill(-1), x: f(), y: f(), z: f(), vx: f(), vy: f(), vz: f(), dir: f(), hp: f(), tm: f(), cool: f(), gx: f(), gz: f(), flash: f(), sp: f(), hitId: new Int32Array(N), ko: b(), trod: f().fill(-9), head: new Int16Array(GW * GH).fill(-1), next: new Int16Array(N).fill(-1) });
@@ -28,13 +28,13 @@ export class Battle {
   say(k, o = {}) { this.ev.push({ k, ...o }); }
   count(team, grp = -1) { let n = 0; for (let i = 0; i < N; i++) if (this.st[i] && this.st[i] !== S.DEAD && this.team[i] === team && (grp < 0 || this.grp[i] === grp)) n++; return n; }
   // ── 등장 ──
-  officer(id, x, z, home, team = 0) { const c = this.stage.cast?.[id], d = c ? { ...c, hp: Math.round(c.hp * (this.stage.hard ?? 1)) } : OFFICERS[id] ?? { name: '유비', title: '의용군', hp: 9999, sp: 5, weapon: 'twin', moves: ['slash', 'combo'] }; const o = { id, ...d, max: d.hp, x, z, y: 0, hx: x, hz: z, dir: Math.PI, st: 'idle', t: 0, mv: null, rest: 1, home, team, safe: 0, poise: 0, flash: 0, hitId: 0, vx: 0, vz: 0, sp: d.sp, run: 0, seen: false, done: 0 }; this.officers.push(o); return o; }
+  officer(id, x, z, home, team = 0) { const c = this.stage.cast?.[id], d = c ? { ...c, hp: Math.round(c.hp * (this.stage.hard ?? 1)) } : OFFICERS[id] ? { ...OFFICERS[id] } : { name: '유비', title: '의용군', hp: 9999, sp: 5, weapon: 'twin', moves: ['slash', 'combo'] }; if (!team && this.pw.hp !== 1) d.hp = Math.round(d.hp * this.pw.hp); const o = { id, ...d, max: d.hp, x, z, y: 0, hx: x, hz: z, dir: Math.PI, st: 'idle', t: 0, mv: null, rest: 1, home, team, safe: 0, poise: 0, flash: 0, hitId: 0, vx: 0, vz: 0, sp: d.sp, run: 0, seen: false, done: 0 }; this.officers.push(o); return o; }
   // 자리가 모자라면 들어가는 만큼만 넣고 넣은 수를 돌려준다. 거점 병사는 습격·포위·본영 몫을 남긴다
   wave(grp, x, z, n, team, spread) {
     let room = team ? CAP.ally - this.count(1) : (grp <= 2 ? CAP.camp : CAP.enemy) - this.count(0), made = 0;
     for (let i = 0; i < N && made < n && room > 0; i++) { if (this.st[i]) continue; const a = this.rnd() * Math.PI * 2, r = spread * Math.sqrt(this.rnd()), q = this.rnd();
       this.st[i] = S.RUN; this.team[i] = team; this.grp[i] = grp; this.kind[i] = team ? 4 : q < (grp === G_FINAL ? .16 : grp === 2 ? .1 : .05) ? 3 : q < .42 ? 0 : q < .72 ? 1 : 2;
-      this.x[i] = clamp(x + Math.cos(a) * r, -MAP.x, MAP.x); this.z[i] = clamp(z + Math.sin(a) * r, MAP.z0, MAP.z1); this.y[i] = this.vx[i] = this.vy[i] = this.vz[i] = 0; this.dir[i] = team ? 0 : Math.PI; this.hp[i] = KIND[this.kind[i]].hp; this.tm[i] = 0; this.cool[i] = this.rnd() * 2; this.tok[i] = 0; this.foe[i] = -1; this.flash[i] = 0; this.hitId[i] = 0; this.ko[i] = 0; this.sp[i] = 0;
+      this.x[i] = clamp(x + Math.cos(a) * r, -MAP.x, MAP.x); this.z[i] = clamp(z + Math.sin(a) * r, MAP.z0, MAP.z1); this.y[i] = this.vx[i] = this.vy[i] = this.vz[i] = 0; this.dir[i] = team ? 0 : Math.PI; this.hp[i] = KIND[this.kind[i]].hp * (team ? 1 : this.pw.hp); this.tm[i] = 0; this.cool[i] = this.rnd() * 2; this.tok[i] = 0; this.foe[i] = -1; this.flash[i] = 0; this.hitId[i] = 0; this.ko[i] = 0; this.sp[i] = 0;
       this.gx[i] = this.x[i]; this.gz[i] = this.z[i]; made++; room--; }
     return made;
   }
@@ -160,7 +160,7 @@ export class Battle {
   }
   // 조운이 맞음
   harm(dmg, fx, fz, down) {
-    const p = this.p; if (p.safe > 0 || p.st === 'musou' || p.st === 'down' || this.result) return false; p.hp = Math.max(0, p.hp - dmg); p.musou = Math.min(100, p.musou + dmg * HERO.hurtGauge); this.combo = 0; const d = Math.hypot(p.x - fx, p.z - fz) || 1, ux = (p.x - fx) / d, uz = (p.z - fz) / d; this.say('ouch', { dmg, down, x: p.x, z: p.z }); if (down || p.hp <= 0) this.dismount();
+    const p = this.p; if (p.safe > 0 || p.st === 'musou' || p.st === 'down' || this.result) return false; dmg *= this.pw.dmg; p.hp = Math.max(0, p.hp - dmg); p.musou = Math.min(100, p.musou + dmg * HERO.hurtGauge); this.combo = 0; const d = Math.hypot(p.x - fx, p.z - fz) || 1, ux = (p.x - fx) / d, uz = (p.z - fz) / d; this.say('ouch', { dmg, down, x: p.x, z: p.z }); if (down || p.hp <= 0) this.dismount();
     if (down) { p.st = 'down'; p.t = 0; p.mvx = ux * 9; p.mvz = uz * 9; p.n = 0; p.buf = null; p.dir = Math.atan2(-ux, -uz); } else if (!p.ride && p.poise <= 0 && !(p.st === 'act' && p.move.heavy)) { p.st = 'hurt'; p.t = 0; p.mvx = ux * 3; p.mvz = uz * 3; p.poise = 1.3; p.n = 0; } return true;
   }
   // ── 장수 ──
@@ -182,7 +182,7 @@ export class Battle {
       let tx = p.x, tz = p.z, tr = -2; if (o.team) { let bd = 12; tr = -1; this.near(o.x, o.z, 12, i => { if (this.team[i] || this.st[i] >= S.AIR) return; const d = Math.hypot(this.x[i] - o.x, this.z[i] - o.z); if (d < bd) { bd = d; tr = i; tx = this.x[i]; tz = this.z[i]; } }); }
       const dx = tx - o.x, dz = tz - o.z, d = Math.hypot(dx, dz), far = Math.hypot(o.x - o.hx, o.z - o.hz);
       if (o.st === 'wind' || o.st === 'swing') { const v = OMOVES[o.mv]; if (o.st === 'wind') { if (!v.ring) o.dir = turn(o.dir, Math.atan2(dx, dz), 3.2 * DT); if (o.t >= v.wind) { o.st = 'swing'; o.t = 0; o.k = 0; o.got = false; this.say('oswing', { id: o.id, mv: o.mv, x: o.x, z: o.z }); if (v.bolts) for (let k = 0; k < v.bolts; k++) this.bolts.push({ x: clamp(p.x + (k ? (this.rnd() - .5) * 11 : 0), -MAP.x, MAP.x), z: clamp(p.z + (k ? (this.rnd() - .5) * 11 : 0), this.stage.id === 'field' ? MAP.wall + 3 : MAP.z0, MAP.z1), t: -k * .16, wait: 1, r: 2.2, dmg: v.dmg }); } }
-        else { if (v.step && o.t < .5) { o.x += Math.sin(o.dir) * v.step / .5 * DT; o.z += Math.cos(o.dir) * v.step / .5 * DT; } while (o.k < v.hits.length && o.t >= v.hits[o.k]) { o.k++; this.sweep(o, v); } if (o.t >= v.dur) { o.st = 'chase'; o.t = 0; o.rest = v.rest * (o.boss && o.hp < o.max / 2 ? .6 : 1); } } }
+        else { if (v.step && o.t < .5) { o.x += Math.sin(o.dir) * v.step / .5 * DT; o.z += Math.cos(o.dir) * v.step / .5 * DT; } while (o.k < v.hits.length && o.t >= v.hits[o.k]) { o.k++; this.sweep(o, v); } if (o.t >= v.dur) { o.st = 'chase'; o.t = 0; o.rest = v.rest * (o.boss && o.hp < o.max / 2 ? .6 : 1) * (o.team ? 1 : this.pw.rest); } } }
       else if (o.team) { if (tr >= 0) { if (d > 2.4) go(dx, dz, o.sp); o.dir = turn(o.dir, Math.atan2(dx, dz), 7 * DT); if (d < 3 && o.rest <= 0) { o.st = 'wind'; o.t = 0; o.mv = this.rnd() < .5 ? 'slash' : 'combo'; } } else if (this.rescue.state !== 'on') { const g = this.lead(o); const gx = g[0] - o.x, gz = g[1] - o.z; if (Math.hypot(gx, gz) > 4) { go(gx, gz, o.sp * .9); o.dir = turn(o.dir, Math.atan2(gx, gz), 6 * DT); } } }
       else if (!o.hunt && (far > 26 || (d > 26 && far > 1.5) || (o.st === 'back' && far > 2))) { o.st = 'back'; go(o.hx - o.x, o.hz - o.z, o.sp * 1.2); o.dir = turn(o.dir, Math.atan2(o.hx - o.x, o.hz - o.z), 7 * DT); }
       else if (d < 19 || o.hunt) { if (!o.seen) { o.seen = true; this.say('meet', { id: o.id, name: o.name, title: o.title }); } o.st = 'chase'; o.dir = turn(o.dir, Math.atan2(dx, dz), 6 * DT); if (o.rest <= 0 && p.st !== 'down') { const can = o.moves.filter(m => OMOVES[m].need >= d); if (can.length) { let s = 0; for (const m of can) s += OMOVES[m].w; let r = this.rnd() * s, mv = can[0]; for (const m of can) { r -= OMOVES[m].w; if (r <= 0) { mv = m; break; } } o.st = 'wind'; o.t = 0; o.mv = mv; this.say('owind', { id: o.id, mv }); } } if (o.st === 'chase' && d > 2.6) { const q = o.hunt && d > 7 ? this.chasePath(o.x, o.z) : null; q ? go(q[0] - o.x, q[1] - o.z, o.sp) : go(dx, dz, o.sp * (d > 7 ? 1 : .75)); } }
@@ -207,7 +207,7 @@ export class Battle {
     let hot = false; for (const f of this.fires) { if (!f.lit) { if (!(f.on === 'own' ? this.camps[f.v].ours : f.on === 't' ? this.t >= f.v : f.on === 'camp' ? taken >= f.v : this.gate)) continue; f.lit = true; if (!f.water) this.say('fire', { x: f.x, z: f.z, r: f.r }); else if (!this.wet) { this.wet = true; this.say('flood', { ...g.flood, x: f.x, z: f.z }); } }
       const fr = f.water ? f.r * (f.grow = Math.min(1, (f.grow ?? 0) + DT * .8)) : f.r; // 물은 번진 만큼만
       if (this.tick % 30) continue; if (!f.water && Math.hypot(p.x - f.x, p.z - f.z) < f.r) hot = true; this.near(f.x, f.z, f.r, i => { if (!this.team[i] && this.st[i] < S.AIR && Math.hypot(this.x[i] - f.x, this.z[i] - f.z) < fr) this.hurt(i, 15, '', f.x, f.z, true); }); }
-    if (hot && p.safe <= 0 && p.st !== 'musou') { p.hp = Math.max(0, p.hp - 18); this.say('burn', { x: p.x, z: p.z }); }
+    if (hot && p.safe <= 0 && p.st !== 'musou') { p.hp = Math.max(0, p.hp - 18 * this.pw.dmg); this.say('burn', { x: p.x, z: p.z }); }
   }
   // 지키기: 문이 열린 때부터 잰다. 물결은 시간표대로, 지킬 선을 넘은 병사는 세고 지운다(leak명째에 짐)
   holding(h) {

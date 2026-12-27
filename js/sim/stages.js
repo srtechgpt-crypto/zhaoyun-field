@@ -242,5 +242,7 @@ const beonseong = {
   buns: [[-38, 62], [-30, 54], [20, 88], [12, 104], [-7, 160], [7, 160]], paths: [[[0, 0], [0, 40], [10, 74], [16, 96], [0, 124], [0, 170]], [[0, 36], [-34, 58], [0, 74]]],
 };
 // 이야기 묶음: 묶음마다 따로 앞에서부터 열린다
-export const SAGAS = [{ name: '조운 이야기', done: '조운의 싸움을 모두 이겼습니다', stages: [field, banha, yeonam, sinya, bakmang, jangpan, jeokbyeok, gyeyang, janggang, hansu, iryeong, nammang, bongmyeong, gigok] }, { name: '관우와 장비 이야기', done: '관우와 장비의 싸움을 모두 이겼습니다', stages: [sasu, horo, baekma, ogwan, jangpangyo, jangsa, gamaeng, beonseong] }];
+export const SAGAS = [{ id: 'zhao', name: '조운 이야기', done: '조운의 싸움을 모두 이겼습니다', stages: [field, banha, yeonam, sinya, bakmang, jangpan, jeokbyeok, gyeyang, janggang, hansu, iryeong, nammang, bongmyeong, gigok] }, { id: 'guan', rise: 1.4, name: '관우와 장비 이야기', done: '관우와 장비의 싸움을 모두 이겼습니다', stages: [sasu, horo, baekma, ogwan, jangpangyo, jangsa, gamaeng, beonseong] }];
 export const STAGES = SAGAS.flatMap(g => g.stages);
+// tier 이야기 안 순서(0부터), rise 적이 세지는 정도. 관우와 장비는 전장이 적고 힘이 세서 더 가파르다
+for (const g of SAGAS) g.stages.forEach((s, i) => { s.tier = i; s.rise = i * (g.rise ?? 1); });
