@@ -169,7 +169,7 @@ const DONG = { body: 'armor', cloth: [.12, .10, .09], flag: '#3a2f2a' }, HAN = {
 const sasu = {
   id: 'sasu', saga: 1, hero: 'guanyu', hard: 1, no: 3, name: '사수관', year: 190, where: '사수관 앞', look: 'dust', foe: DONG, map: map({ wall: 104, gate: 7, half: 2.4, kind: 'fort' }), base: base('제후 진영'), goal: 'boss', limit: { t: 250, text: '술이 다 식었습니다', left: '술이 식기까지' },
   story: '화웅이 제후들의 장수를 잇달아 베었습니다. 말단 궁수 관우가 나서자 조조가 더운 술을 따릅니다. 관우는 돌아와서 마시겠다고 했습니다.', win: '화웅의 머리가 땅에 놓였을 때, 따라 둔 술은 아직 따뜻했습니다',
-  cast: { hojin: off('호진', '화웅의 부장', 1900, ['cheng', INK, 'glaive']), jojam: off('조잠', '화웅의 부장', 2100, ['liang', RUST, 'mace']), hwaung: boss('화웅', '동탁의 맹장', 4300, ['bao', RUST, 'glaive']) },
+  cast: { hojin: off('호진', '화웅의 부장', 1900, ['cheng', INK, 'glaive']), jojam: off('조잠', '화웅의 부장', 2100, ['liang', RUST, 'mace']), hwaung: boss('화웅', '동탁의 맹장', 4300, ['hwaung', null, 'glaive']) },
   camps: [{ id: 0, name: '길목 진영', x: 24, z: 48, r: 8.5, officer: 'hojin', quota: 46 }, { id: 1, name: '관문 앞 진영', x: -8, z: 74, r: 8.5, officer: 'jojam', quota: 52 }],
   rescue: null, final: { x: 0, z: 142, quota: 50, officers: ['hwaung'], text: '술이 식기 전에 화웅을 베세요' }, raid: { ...RAID, first: 60 },
   props: [...CAMP0, ...K('tent', 2.6, [-20, 80], [34, 52], [-16, 154], [16, 154], [-26, 140], [27, 140]), ...K('crates', 1.4, [-19, 66], [34, 42], [-10, 150], [11, 152]), ...K('tower', 1.5, [5, 66], [14, 56], [-11, 92], [11, 92]), ...K('rock', 1.8, [-34, 56], [40, 66], [-40, 84], [42, 86]), ...K('cliff', 8, [-52, 112, 9], [53, 114, 9], [-54, 140], [55, 142]), ...T([-30, 30], [30, 30], [-44, 46], [46, 36], [-38, 168], [36, 170], [-20, 180], [22, 182])],
