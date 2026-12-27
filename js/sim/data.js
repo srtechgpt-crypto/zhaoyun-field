@@ -1,26 +1,9 @@
 // 숫자와 배치만 모은 곳. 화면·계산·시험이 함께 쓴다. 길이는 미터, 시간은 초
 export const DT = 1 / 60;
-export const MAP = { x: 58, z0: -2, z1: 198, wall: 150, gate: 7 };
-export const BASE = { x: 0, z: 8, r: 8, hp: 300 };
-// 거점: 점령 = 적장 격파 + 조운이 안에서 누적 3초
-export const CAMPS = [
-  { id: 0, name: '동쪽 목책', x: -37, z: 72, r: 9, officer: 'dengmao', quota: 46 },
-  { id: 1, name: '서쪽 나루', x: 37, z: 82, r: 9, officer: 'cheng', quota: 46 },
-  { id: 2, name: '중앙 진영', x: 0, z: 124, r: 10, officer: 'liang', quota: 54 },
-];
-export const RESCUE = { x: -4, z: 60, at: 100, limit: 90, siege: 30 };
-export const FINAL = { x: 0, z: 178, quota: 60 };
+// 전장에 딸린 값은 stages.js에 있고 useStage가 갈아 끼운다. 한 번에 전장 하나만 산다
+export let STAGE, MAP, BASE, CAMPS, RESCUE, FINAL, PROPS, BUNS, RAID;
+export function useStage(s) { STAGE = s; ({ map: MAP, base: BASE, camps: CAMPS, rescue: RESCUE, final: FINAL, props: PROPS, buns: BUNS, raid: RAID } = s); }
 export const HOLD = 3;
-// 부딪히는 둥근 물건 [x, z, 반지름, 종류]
-export const PROPS = [
-  [-45, 78, 2.6, 'tent'], [-46, 67, 2.6, 'tent'], [-33, 82, 2.2, 'tent'], [-28, 64, 1.1, 'crates'], [-40, 61, 1.5, 'tower'],
-  [46, 90, 2.6, 'tent'], [47, 78, 2.6, 'tent'], [30, 92, 2.2, 'tent'], [28, 73, 1.1, 'crates'], [41, 70, 1.5, 'tower'],
-  [-12, 131, 2.8, 'tent'], [12, 131, 2.8, 'tent'], [-10, 116, 1.1, 'crates'], [10, 116, 1.1, 'crates'], [-15, 122, 1.5, 'tower'], [15, 122, 1.5, 'tower'],
-  [-18, 184, 3, 'tent'], [18, 184, 3, 'tent'], [-13, 170, 1.3, 'crates'], [13, 170, 1.3, 'crates'],
-  [-10, 4, 2.8, 'camp'], [10, 4, 2.8, 'camp'], [-14, 14, 1.5, 'tower'], [14, 14, 1.5, 'tower'],
-  [-22, 34, .7, 'tree'], [19, 41, .7, 'tree'], [-50, 40, .8, 'tree'], [48, 45, .8, 'tree'], [20, 60, 1.4, 'rock'], [-20, 95, 1.5, 'rock'], [24, 106, .7, 'tree'], [-30, 110, .8, 'tree'], [-52, 108, .8, 'tree'], [52, 118, .8, 'tree'], [34, 128, 1.6, 'rock'], [-34, 134, .8, 'tree'],
-];
-export const BUNS = [[-42, 73], [-32, 71], [43, 84], [33, 81], [-5, 128], [5, 128], [-7, 166], [7, 166], [6, 18]];
 // 조운 기술. hit: 맞는 순간들, once: 기술 전체에서 대상마다 한 번, clip: [동작, 시작, 빠르기]
 const fan = (r, deg) => ({ s: 'fan', r, c: Math.cos(deg / 2 * Math.PI / 180) }), ring = (r, f = 0) => ({ s: 'ring', r, f }), lane = (l, w) => ({ s: 'lane', l, w });
 export const MOVES = {
@@ -73,4 +56,3 @@ export const OMOVES = {
   gale: { wind: .8, hits: [.1], dur: .9, ring: 7, dmg: 60, push: 1, need: 5, rest: 1.4, w: 1.4 },
 };
 export const CAP = { enemy: 190, camp: 160, ally: 50, tokens: 3 };
-export const RAID = { first: 45, every: 40, fastest: 24, size: 8, grow: 1, max: 20 };

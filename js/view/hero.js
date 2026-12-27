@@ -16,7 +16,7 @@ export async function loadHero(get) {
   return { geo: heroGeo(m.body, bin), spear: heroGeo(m.spear, bin), un: { skin: { value: sk }, stuff: { value: t } } };
 }
 export const HERO_FRAG = `precision highp float; precision highp sampler2DArray; uniform sampler2D skin; uniform sampler2DArray stuff; varying vec2 vU; varying vec4 vT; varying vec3 vN, vP; varying float vF, vK; ${LIGHT}
-vec3 around(vec3 R, float r){ float w = .06 + r * .7, s = max(dot(R,uSun),0.); vec3 H = mix(vec3(.46,.45,.52), vec3(1.5,.95,.52), pow(s, 2.)); vec3 up = mix(H, SKYC * 1.25, smoothstep(0., .35 + w, R.y)); return mix(GNDC * .75, up, smoothstep(-w, w, R.y + .04)) + SUNC * pow(s, mix(60., 4., r)) * mix(.9, .12, r); }
+vec3 around(vec3 R, float r){ float w = .06 + r * .7, s = max(dot(R,uSun),0.); vec3 H = mix(uHzA*1.17, uHzB*1.45, pow(s, 2.)); vec3 up = mix(H, SKYC * 1.25, smoothstep(0., .35 + w, R.y)); return mix(GNDC * .75, up, smoothstep(-w, w, R.y + .04)) + SUNC * pow(s, mix(60., 4., r)) * mix(.9, .12, r); }
 void main(){
   if (vF < 0.) { vec2 g = floor(mod(gl_FragCoord.xy, 4.)); if (mod(g.x*2. + g.y*3. + floor(g.y*.5)*2. + g.x*g.y*5., 16.) / 16. < -vF) discard; }
   int k = int(vK + .5); vec3 N = normalize(vN), V = normalize(uEye - vP); if (!gl_FrontFacing) N = -N; vec3 a = vT.rgb * vT.rgb; float ao = vT.a, r = .6, metal = 0.;
